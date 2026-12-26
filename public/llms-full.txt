@@ -31,9 +31,9 @@ Pairing language and vision models (Claude Code, Antigravity, Custom Claude Skil
 - 30-second client onboarding with $0 third-party e-signature seat cost and over 50% reduction in cross-functional handoff errors.
 - Studio Pulse executive BI cockpits tracking MRR, pipeline value, sprint capacity, and tax-ready ledger governance.
 
-### 05 / Arweqah / Saudi Ministry of Culture (MoCX) & US/GCC B2B Systems (2020-Present)
-- Enterprise AI operational hubs, real-time executive KPI dashboards, and automated SLA ticketing across Notion, Make.com, n8n, Slack, and LLM APIs.
-- NIGSD ToT-accredited staff enablement via SOPs and async video; 40% to 50% manual administrative overhead reduction.
+### 05 / Arweqah Alreyadah (Saudi Vision 2030 & MoCX Programs) | Riyadh, Saudi Arabia (Remote) | Dec 2025 - Present
+- AI Solutions & Workflow Architect (Client Contract). Expanded Oct 2026 to AI Solutions Architect & internal AI R&D lead across 50+ Vision 2030 social enterprises and national programs.
+- Stack: Make.com, n8n, Slack, Notion, and LLM APIs. NIGSD ToT-accredited staff enablement via SOPs and async video.
 
 ### 06 / Auto-Forge & Sovereign Agent OS
 - 17,275 LOC Rust + Python runtime uniting Dual-LLM DMZ isolation, isolated Git worktrees, cross-family critics, and an 8-Gate deterministic harness.

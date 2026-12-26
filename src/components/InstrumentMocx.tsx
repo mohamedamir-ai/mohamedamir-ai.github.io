@@ -43,7 +43,7 @@ export function InstrumentMocx({
               isLight ? "text-[#4b505a]" : "text-[#a5abb8]"
             }`}
           >
-            Arweqah / Saudi MoCX
+            Arweqah Alreyadah · Riyadh
           </span>
           <span
             data-numeric-readout="true"
@@ -116,10 +116,10 @@ export function InstrumentMocx({
             id="title-mocx"
             className="m-0 text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]"
           >
-            MoCX &amp; GCC B2B Ops
+            Arweqah Alreyadah (Vision 2030 &amp; MoCX)
           </h2>
           <p className="mt-1 mb-0 text-sm text-[var(--ink-secondary)]">
-            Enterprise AI hubs, SLA ticketing, and NIGSD ToT staff enablement.
+            AI Solutions &amp; internal AI R&amp;D lead across 50+ Saudi Vision 2030 programs.
           </p>
         </div>
 

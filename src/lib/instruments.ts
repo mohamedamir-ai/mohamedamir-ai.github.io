@@ -1187,16 +1187,17 @@ export function evaluateKamaviOnboarding(stage: KamaviStage) {
 }
 
 // ============================================================================
-// Instrument 05 (Bento): Arweqah / Saudi MoCX & US/GCC B2B Systems (2020-Present)
+// Instrument 05 (Bento): Arweqah Alreyadah (Saudi Vision 2030 & MoCX Programs)
 // ============================================================================
 
 export type MocxView = "sla" | "kpi" | "enablement";
 
 export const MOCX_VERIFIED_METRICS = {
-  span: "2020 - Present",
+  span: "Dec 2025 - Present",
+  scope: "50+ Vision 2030 Programs",
   adminReductionRange: "40% to 50%",
   accreditation: "NIGSD ToT",
-  stack: "Notion, Make.com, n8n, Slack, LLM APIs",
+  stack: "Make.com, n8n, Slack, Notion, LLM APIs",
 } as const;
 
 export interface MocxViewState {
@@ -1216,7 +1217,7 @@ export function evaluateMocxOperations(view: MocxView): MocxViewState {
       nodes: ["Notion Formulas 2.0", "Make.com Sync", "Program Health", "Leadership Brief"],
       metricLabel: "Admin Overhead Cut",
       metricValue: "40%-50%",
-      detail: "Real-time delivery status, milestones, and capacity rolled up across distributed teams.",
+      detail: "Real-time program health and capacity across 50+ Vision 2030 social enterprises.",
     };
   }
   if (view === "enablement") {
@@ -1231,10 +1232,10 @@ export function evaluateMocxOperations(view: MocxView): MocxViewState {
   }
   return {
     view,
-    title: "Automated SLA Ticketing",
+    title: "AI Solutions & SLA Hubs",
     nodes: ["Intake Form", "n8n / Make.com", "Slack Escalation", "LLM Triage API"],
-    metricLabel: "Operating Window",
-    metricValue: "2020-2026",
-    detail: "Interconnected operational hubs routing program requests with tracked SLA ownership.",
+    metricLabel: "Scope Expansion",
+    metricValue: "50+ Programs",
+    detail: "Oct 2026 expansion to AI Solutions Architect & internal AI R&D lead (Riyadh, remote).",
   };
 }
