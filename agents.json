@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "2026-12-26",
+  "name": "Mohamed Amir El-Metwally",
+  "role": "AI Systems, GTM & Forward-Deployed Workflow Architect",
+  "location": "Cairo, Egypt (UTC+2)",
+  "regions": ["GCC (Dubai/Riyadh)", "Europe (CET)", "Global Remote"],
+  "url": "https://mohamedamir-ai.github.io",
+  "contact": "amir@cupelx.com",
+  "contentSignal": "search=yes, ai-input=yes, ai-train=no",
+  "markdownNegotiation": {
+    "acceptHeader": "text/markdown",
+    "queryFallback": "?format=md",
+    "routes": ["/"],
+    "staticMirrors": ["/index.md"]
+  },
+  "supportedErps": ["Odoo", "SAP Business One", "Dynamics 365"],
+  "systemsCount": 10,
+  "webmcp": {
+    "surface": "document.modelContext.registerTool",
+    "tools": [
+      {
+        "name": "get_principal_systems_dossier",
+        "readOnly": true,
+        "description": "Return Mohamed Amir El-Metwally's 10-system verified architecture dossier across Bento instruments and Research Index."
+      },
+      {
+        "name": "simulate_deterministic_audit_gate",
+        "readOnly": true,
+        "description": "Run deterministic evaluators for CupelX, Mansoub, Hermes, Kamavi, MoCX, Auto-Forge, Quant, Studio, or API-Forensics."
+      }
+    ]
+  },
+  "artifacts": {
+    "llmsTxt": "https://mohamedamir-ai.github.io/llms.txt",
+    "llmsFullTxt": "https://mohamedamir-ai.github.io/llms-full.txt",
+    "indexMd": "https://mohamedamir-ai.github.io/index.md",
+    "cupelx": "https://cupelx.com",
+    "github": "https://github.com/mohamedamir-ai",
+    "linkedin": "https://www.linkedin.com/in/itsmohamedamir"
+  }
+}

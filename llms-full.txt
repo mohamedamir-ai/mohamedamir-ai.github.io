@@ -1,0 +1,56 @@
+# Mohamed Amir El-Metwally | Extended Architecture & Verification Context
+
+Canonical URL: https://mohamedamir-ai.github.io
+Author: Mohamed Amir El-Metwally
+Role: AI Systems, GTM & Forward-Deployed Workflow Architect
+Base: Cairo, Egypt (UTC+2) | Aligned with GCC (Dubai/Riyadh), Europe (CET), and US ET overlap
+Email: amir@cupelx.com
+GitHub: https://github.com/mohamedamir-ai
+LinkedIn: https://www.linkedin.com/in/itsmohamedamir
+
+## 1. Governing Architectural Principle
+
+Pairing language and vision models (Claude Code, Antigravity, Custom Claude Skills, MCP Servers, OpenAI, Anthropic, Gemini) with deterministic code, exact rational math, verification state machines, and structured evals. Every monetary calculation, qualification gate, and optimization routine runs outside LLM generation with explicit refusal boundaries.
+
+## 2. Ten Curated Production Systems
+
+### 01 / CupelX (https://cupelx.com)
+- End-to-end multimodal freight, customs, and pharma pre-wire compliance engine.
+- Uses Python Fraction (Zero-LLM-Math) reconciliation with page bounding-box citations and Odoo, SAP Business One, and Dynamics 365 ERP exports.
+
+### 02 / Mansoub Macro-Fiscal Policy Simulation Platform
+- Sub-15ms (5.6ms) deterministic SciPy / HiGHS MILP policy optimizer.
+- 14-institution, 54-document, 782-node SQLite FTS5 hybrid retrieval archive with 63 page-grounded bounding-box proofs and 18 bridged fiscal-calendar divergences.
+- Exports 4-page bilingual (AR/EN) executive briefs.
+
+### 03 / Hermes Multi-Node Outbound GTM Signal Engine
+- Rust/Tauri + Python engine executing directory harvesting, deterministic ICP and headcount qualification gates, dual-currency commercial scoping, and multi-channel email and LinkedIn sequencing.
+
+### 04 / Kamavi Studio Onboarding & Studio Pulse Executive BI
+- Inbox-native Google Workspace Add-on, raw RFC-2822 MIME HTML compiler, binary ISO-32000 4-page PDF stamper, and Make.com + Stripe + Notion verification state machine.
+- 30-second client onboarding with $0 third-party e-signature seat cost and over 50% reduction in cross-functional handoff errors.
+- Studio Pulse executive BI cockpits tracking MRR, pipeline value, sprint capacity, and tax-ready ledger governance.
+
+### 05 / Arweqah Alreyadah (Saudi Vision 2030 & MoCX Programs) | Riyadh, Saudi Arabia (Remote) | Dec 2025 - Present
+- AI Solutions & Workflow Architect (Client Contract). Expanded Oct 2026 to AI Solutions Architect & internal AI R&D lead across 50+ Vision 2030 social enterprises and national programs.
+- Stack: Make.com, n8n, Slack, Notion, and LLM APIs. NIGSD ToT-accredited staff enablement via SOPs and async video.
+
+### 06 / Auto-Forge & Sovereign Agent OS
+- 17,275 LOC Rust + Python runtime uniting Dual-LLM DMZ isolation, isolated Git worktrees, cross-family critics, and an 8-Gate deterministic harness.
+- Governance invariant: "A recorded statement does not itself authorize execution."
+
+### 07 / Market Microstructure & Asset-DNA
+- 7-timeframe alignment (1m..1wk), Volume-Profile HVN/LVN, OBI, Stoikov Microprice, VPIN flow toxicity, Hawkes intensity, 51 Behavioral DNA profiles, 15,000 L2 ticks, 65,040 bars, and 30 Bayesian weights.
+
+### 08 / AmirFlow Bilingual Voice Capsule
+- Native Rust + Tauri v2 Windows desktop voice capsule (3.5 MB installer, 4.1 MB portable, 33 MB RAM, 31/31 Rust tests) pairing 10 ms forced alignment with 21 ms Windows 11 UIA password-field refusal.
+
+### 09 / API-Forensics & Multi-Pool Router
+- 282 probes across 35 fingerprints checking thinking.signature mutations (HTTP 400 expected), DSML leak scans, and max_tokens=5 billing clamps.
+
+### 10 / Motion & Voice-Diff Studio
+- 60fps deterministic motion engine combining optical-flow dissection, Playwright frame seeking, 48kHz stereo foley, HarfBuzz calligraphy, 153 voice rules (66 human diffs), and 178 visual rules (150 audits).
+
+## 3. WebMCP Read-Only Tools (document.modelContext)
+- get_principal_systems_dossier
+- simulate_deterministic_audit_gate

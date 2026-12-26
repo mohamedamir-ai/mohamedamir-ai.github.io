@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "include": [
+    "/",
+    "/index.html"
+  ],
+  "exclude": [
+    "/assets/*",
+    "/fonts/*",
+    "/images/*",
+    "/media/*",
+    "/*.png",
+    "/*.webp",
+    "/*.svg",
+    "/*.ico",
+    "/favicon*",
+    "/apple-touch-icon*",
+    "/*.txt",
+    "/*.xml",
+    "/*.json",
+    "/*.md",
+    "/*.webmanifest"
+  ]
+}
