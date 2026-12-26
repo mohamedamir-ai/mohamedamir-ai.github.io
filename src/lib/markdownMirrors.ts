@@ -1,6 +1,5 @@
 import {
   CONDUCTOR_PIPELINE,
-  DOWNLOADABLE_BRIEFS,
   PRINCIPAL_PROFILE,
   SITE_URL,
 } from "./siteConfig";
@@ -92,15 +91,11 @@ export function renderPortfolioMarkdown(siteUrl: string = SITE_URL): string {
 - ${sys.schematic.boundary}${linkPart}`;
   }).join("\n\n");
 
-  const briefLines = DOWNLOADABLE_BRIEFS.map(
-    (b) => `- ${b.title}: ${base}${b.href}`,
-  ).join("\n");
-
   return `# ${PRINCIPAL_PROFILE.name}
 
 > ${PRINCIPAL_PROFILE.role} | ${PRINCIPAL_PROFILE.regionLine}
 > Canonical URL: ${base}
-> Direct Contact: ${PRINCIPAL_PROFILE.email} | ${PRINCIPAL_PROFILE.phone} | LinkedIn: ${PRINCIPAL_PROFILE.linkedin} | GitHub: ${PRINCIPAL_PROFILE.github}
+> Direct Contact: ${PRINCIPAL_PROFILE.email} | LinkedIn: ${PRINCIPAL_PROFILE.linkedin} | GitHub: ${PRINCIPAL_PROFILE.github}
 
 ## Engineering Premise
 
@@ -111,10 +106,6 @@ Shipping production AI agent systems, outbound GTM engines, and deterministic op
 ${pipelineLines}
 
 ${systemSections}
-
-## Downloadable Briefs & Role CVs
-
-${briefLines}
 
 ## Discovery Endpoints
 

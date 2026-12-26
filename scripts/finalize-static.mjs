@@ -120,10 +120,9 @@ assertNonEmptyFile(path.join(DIST_DIR, "favicon.svg"));
 assertNonEmptyFile(path.join(DIST_DIR, "media/cupelx-cinema-loop.mp4"));
 assertNonEmptyFile(path.join(DIST_DIR, "media/cupelx-cinema-poster.webp"));
 assertNonEmptyFile(path.join(DIST_DIR, "fonts/cupelx-fraunces-italic-latin.woff2"));
-assertNonEmptyFile(path.join(DIST_DIR, "docs/Mohamed_Amir_ElMetwally_Systems_Proof_Dossier.pdf"));
-assertNonEmptyFile(path.join(DIST_DIR, "docs/Mohamed_Amir_ElMetwally_AI_Agent_Engineer_CV.pdf"));
-assertNonEmptyFile(path.join(DIST_DIR, "docs/Mohamed_Amir_ElMetwally_GTM_Engineer_CV.pdf"));
-assertNonEmptyFile(path.join(DIST_DIR, "docs/Mohamed_Amir_ElMetwally_Founders_Associate_AI_CV.pdf"));
+if (fs.existsSync(path.join(DIST_DIR, "docs"))) {
+  throw new Error("Public /docs/ directory must not exist in dist/");
+}
 if (!fs.existsSync(path.join(DIST_DIR, ".nojekyll"))) {
   throw new Error("Missing .nojekyll in dist/ for GitHub Pages");
 }
@@ -132,7 +131,7 @@ const mdTokens = await emitStaticMarkdownAndSchema();
 
 for (const checkRel of ["index.html", "agents.json", "llms.txt", "llms-full.txt", "index.md", "sitemap.xml"]) {
   const txt = fs.readFileSync(path.join(DIST_DIR, checkRel), "utf8").toLowerCase();
-  for (const banned of ["notionbyamir", ".pages.dev", "100 560 5299", "low-maintenance", "seeking full-time"]) {
+  for (const banned of ["notionbyamir", ".pages.dev", "100 560 5299", "155 622 8801", "+20 155", "/docs/", "low-maintenance", "seeking full-time"]) {
     if (txt.includes(banned)) {
       throw new Error(`Forbidden string '${banned}' leaked in dist/${checkRel}`);
     }

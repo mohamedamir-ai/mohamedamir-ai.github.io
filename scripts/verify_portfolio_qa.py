@@ -6,7 +6,7 @@ Tests 375x812, 768x1024, and 1280x900 in Light and Dark themes:
 - 0 horizontal overflow (scrollWidth <= clientWidth)
 - 0 forbidden strings (NotionByAmir, .pages.dev, legacy phone, low-maintenance, seeking full-time, em/en dashes, emojis)
 - Interactive stages (Hermes, Kamavi, MoCX, Mansoub, EngineeringSheet, Theme toggle, Agent .md)
-- All 4 /docs/*.pdf links return HTTP 200 + application/pdf
+- All /docs/*.pdf paths return HTTP 404 (no public CVs/PDF rack)
 Saves full-page PNGs into artifacts/qa/.
 """
 
@@ -44,6 +44,9 @@ FORBIDDEN_TEXT = [
     ".pages.dev",
     "100 560 5299",
     "1005605299",
+    "155 622 8801",
+    "1556228801",
+    "/docs/",
     "low-maintenance",
     "low maintenance",
     "seeking full-time",
@@ -80,14 +83,16 @@ def main() -> int:
     failures: list[str] = []
 
     try:
-        # Check PDFs served cleanly with application/pdf
+        # Confirm public PDF rack is removed (HTTP 404)
         for pdf in PDF_FILES:
             url = f"{base}/docs/{pdf}"
             req = urllib.request.Request(url, method="HEAD")
-            with urllib.request.urlopen(req, timeout=5) as resp:
-                ctype = resp.headers.get("Content-Type", "")
-                if resp.status != 200 or "pdf" not in ctype.lower():
-                    failures.append(f"PDF check failed: {pdf} -> HTTP {resp.status} {ctype}")
+            try:
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    failures.append(f"PDF should be 404 but returned HTTP {resp.status}: {pdf}")
+            except urllib.error.HTTPError as e:
+                if e.code != 404:
+                    failures.append(f"PDF expected 404 but returned HTTP {e.code}: {pdf}")
 
         with sync_playwright() as p:
             browser = p.chromium.launch()

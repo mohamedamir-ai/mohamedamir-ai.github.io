@@ -27,7 +27,7 @@ import {
   type QuantRegime,
   type StudioMode,
 } from "./instruments";
-import { DOWNLOADABLE_BRIEFS, PRINCIPAL_PROFILE, SITE_URL, SUPPORTED_ERPS } from "./siteConfig";
+import { PRINCIPAL_PROFILE, SITE_URL, SUPPORTED_ERPS } from "./siteConfig";
 import { BENTO_SYSTEMS, INDEX_SYSTEMS, SYSTEMS_REGISTRY } from "./systemsRegistry";
 
 export const PORTFOLIO_WEBMCP_TOOL_NAMES = [
@@ -99,15 +99,10 @@ export function executeGetPrincipalSystemsDossier() {
       role: PRINCIPAL_PROFILE.role,
       location: PRINCIPAL_PROFILE.location,
       email: PRINCIPAL_PROFILE.email,
-      phone: PRINCIPAL_PROFILE.phone,
       siteUrl: SITE_URL,
       github: PRINCIPAL_PROFILE.github,
       linkedin: PRINCIPAL_PROFILE.linkedin,
     },
-    briefs: DOWNLOADABLE_BRIEFS.map((b) => ({
-      title: b.title,
-      url: `${SITE_URL}${b.href}`,
-    })),
     systems,
     flagshipSystems: BENTO_SYSTEMS.map((s) => ({
       id: s.num,

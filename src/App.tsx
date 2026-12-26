@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BriefsSection } from "./components/BriefsSection";
+import { ContactSection } from "./components/ContactSection";
 import { CommandPalette } from "./components/CommandPalette";
 import { CraftExplorations } from "./components/CraftExplorations";
 import { EngineeringSheet, type SheetProjectId } from "./components/EngineeringSheet";
@@ -8,7 +8,6 @@ import {
   IconArrowUpRight,
   IconCodeFile,
   IconCopy,
-  IconDownload,
 } from "./components/Icons";
 import { InstrumentCupelX } from "./components/InstrumentCupelX";
 import { InstrumentForge } from "./components/InstrumentForge";
@@ -19,7 +18,7 @@ import { InstrumentMocx } from "./components/InstrumentMocx";
 import { SystemsIndex } from "./components/SystemsIndex";
 import { playMechanicalTick } from "./lib/audioFoley";
 import { estimateMarkdownTokens, renderPortfolioMarkdown } from "./lib/markdownMirrors";
-import { DOWNLOADABLE_BRIEFS, PRINCIPAL_PROFILE, SITE_URL } from "./lib/siteConfig";
+import { PRINCIPAL_PROFILE, SITE_URL } from "./lib/siteConfig";
 import { registerPortfolioWebMcpTools } from "./lib/webmcp";
 
 function resolveInitialTheme(): "light" | "dark" {
@@ -80,7 +79,7 @@ export function App() {
 
   useEffect(() => {
     if (viewMode !== "human" || typeof IntersectionObserver === "undefined") return;
-    const ids = ["work-section", "systems-index", "briefs", "craft"];
+    const ids = ["work-section", "systems-index", "craft"];
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -114,7 +113,6 @@ export function App() {
 
   const markdownContent = useMemo(() => renderPortfolioMarkdown(SITE_URL), []);
   const markdownTokens = useMemo(() => estimateMarkdownTokens(markdownContent), [markdownContent]);
-  const dossierBrief = DOWNLOADABLE_BRIEFS[0]!;
 
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => (prev === "light" ? "dark" : "light"));
@@ -216,29 +214,39 @@ export function App() {
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <a
-              href={dossierBrief.href}
-              download={dossierBrief.filename}
-              onClick={() => playMechanicalTick("snap", soundEnabled)}
-              className="spring-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[var(--control-active-bg)] px-4 text-xs font-medium text-[var(--control-active-ink)] no-underline"
+              href={`mailto:${PRINCIPAL_PROFILE.email}`}
+              onClick={() => playMechanicalTick("click", soundEnabled)}
+              className="spring-btn inline-flex min-h-[40px] items-center rounded-full bg-[var(--control-active-bg)] px-4 font-mono text-xs font-medium text-[var(--control-active-ink)] no-underline"
             >
-              <IconDownload className="h-3.5 w-3.5" />
-              <span>Systems Dossier PDF</span>
+              {PRINCIPAL_PROFILE.email}
             </a>
             <button
               type="button"
               onClick={() => {
                 playMechanicalTick("click", soundEnabled);
-                handleJumpSection("briefs");
+                handleJumpSection("contact");
               }}
               className="spring-btn inline-flex min-h-[40px] items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--ink-primary)]"
             >
-              Role CVs
+              Contact
             </button>
             <a
-              href={`mailto:${PRINCIPAL_PROFILE.email}`}
-              className="spring-btn inline-flex min-h-[40px] items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-well)] px-4 font-mono text-xs font-medium text-[var(--ink-primary)] no-underline hover:border-[var(--border-strong)]"
+              href={PRINCIPAL_PROFILE.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="spring-btn inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-well)] px-3.5 font-mono text-xs font-medium text-[var(--ink-primary)] no-underline hover:border-[var(--border-strong)]"
             >
-              {PRINCIPAL_PROFILE.email}
+              <span>GitHub</span>
+              <IconArrowUpRight className="h-3 w-3" />
+            </a>
+            <a
+              href={PRINCIPAL_PROFILE.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="spring-btn inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-well)] px-3.5 font-mono text-xs font-medium text-[var(--ink-primary)] no-underline hover:border-[var(--border-strong)]"
+            >
+              <span>LinkedIn</span>
+              <IconArrowUpRight className="h-3 w-3" />
             </a>
           </div>
         </header>
@@ -367,8 +375,6 @@ export function App() {
                 onOpenNotes={(id) => setActiveSheet(id)}
               />
 
-              <BriefsSection soundEnabled={soundEnabled} />
-
               <CraftExplorations
                 theme={theme}
                 onOpenMarkdown={() => {
@@ -384,6 +390,8 @@ export function App() {
                   );
                 }}
               />
+
+              <ContactSection soundEnabled={soundEnabled} />
             </>
           )}
         </main>
@@ -409,14 +417,6 @@ export function App() {
                     <IconArrowUpRight className="h-3 w-3" />
                   </a>
                   <a
-                    href={dossierBrief.href}
-                    download={dossierBrief.filename}
-                    className="inline-flex items-center gap-1 text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
-                  >
-                    <span>Dossier</span>
-                    <IconDownload className="h-3 w-3" />
-                  </a>
-                  <a
                     href={PRINCIPAL_PROFILE.github}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -433,12 +433,6 @@ export function App() {
                   >
                     <span>LinkedIn</span>
                     <IconArrowUpRight className="h-3 w-3" />
-                  </a>
-                  <a
-                    href={PRINCIPAL_PROFILE.phoneHref}
-                    className="text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
-                  >
-                    {PRINCIPAL_PROFILE.phone}
                   </a>
                   <button
                     type="button"

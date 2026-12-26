@@ -2,7 +2,7 @@
 
 > AI Systems, GTM & Forward-Deployed Workflow Architect | GCC (Dubai/Riyadh) · Europe (CET) · Global Remote
 
-Executive systems portfolio hosted at `https://mohamedamir-ai.github.io` showcasing production AI agent workflows, outbound GTM signal engines, deterministic compliance reconciliation, executive BI cockpits, and downloadable 1-page A4 briefs.
+Executive systems portfolio hosted at `https://mohamedamir-ai.github.io` showcasing production AI agent workflows, outbound GTM signal engines, deterministic compliance reconciliation, and executive BI cockpits.
 
 ## Selected Systems (6 Bento Instruments)
 

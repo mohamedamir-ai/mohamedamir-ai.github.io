@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { playMechanicalTick } from "../lib/audioFoley";
-import { DOWNLOADABLE_BRIEFS, PRINCIPAL_PROFILE } from "../lib/siteConfig";
+import { PRINCIPAL_PROFILE } from "../lib/siteConfig";
 import { BENTO_SYSTEMS, SYSTEMS_REGISTRY } from "../lib/systemsRegistry";
 import type { SheetProjectId } from "./EngineeringSheet";
 import { IconArrowRight, IconArrowUpRight, IconCopy } from "./Icons";
@@ -72,23 +72,11 @@ export function CommandPalette({
         run: () => onJumpSection("systems-index"),
       },
       {
-        id: "jump-briefs",
-        group: "Briefs",
-        label: "Dossier & Role CVs (PDF downloads)",
+        id: "jump-contact",
+        group: "Contact",
+        label: "Mandates & Direct Contact (#contact)",
         hint: "Jump",
-        run: () => onJumpSection("briefs"),
-      },
-      {
-        id: "download-dossier",
-        group: "Briefs",
-        label: "Download Systems Proof Dossier (PDF)",
-        hint: "PDF",
-        run: () => {
-          const dossier = DOWNLOADABLE_BRIEFS[0];
-          if (dossier) {
-            window.open(dossier.href, "_blank", "noopener,noreferrer");
-          }
-        },
+        run: () => onJumpSection("contact"),
       },
       {
         id: "jump-craft",

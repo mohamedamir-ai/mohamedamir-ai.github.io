@@ -5,7 +5,6 @@ Author: Mohamed Amir El-Metwally
 Role: AI Systems, GTM & Forward-Deployed Workflow Architect
 Base: Cairo, Egypt (UTC+2) | Aligned with GCC (Dubai/Riyadh), Europe (CET), and US ET overlap
 Email: amir@cupelx.com
-Phone: +20 155 622 8801
 GitHub: https://github.com/mohamedamir-ai
 LinkedIn: https://www.linkedin.com/in/itsmohamedamir
 
@@ -52,13 +51,6 @@ Pairing language and vision models (Claude Code, Antigravity, Custom Claude Skil
 ### 10 / Motion & Voice-Diff Studio
 - 60fps deterministic motion engine combining optical-flow dissection, Playwright frame seeking, 48kHz stereo foley, HarfBuzz calligraphy, 153 voice rules (66 human diffs), and 178 visual rules (150 audits).
 
-## 3. Downloadable PDF Briefs
-
-- __SITE_URL__/docs/Mohamed_Amir_ElMetwally_Systems_Proof_Dossier.pdf
-- __SITE_URL__/docs/Mohamed_Amir_ElMetwally_AI_Agent_Engineer_CV.pdf
-- __SITE_URL__/docs/Mohamed_Amir_ElMetwally_GTM_Engineer_CV.pdf
-- __SITE_URL__/docs/Mohamed_Amir_ElMetwally_Founders_Associate_AI_CV.pdf
-
-## 4. WebMCP Read-Only Tools (document.modelContext)
+## 3. WebMCP Read-Only Tools (document.modelContext)
 - get_principal_systems_dossier
 - simulate_deterministic_audit_gate

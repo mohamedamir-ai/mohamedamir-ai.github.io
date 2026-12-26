@@ -25,7 +25,6 @@ interface FloatingDockProps {
 const SECTION_PILLS: readonly { id: string; label: string; aria: string }[] = [
   { id: "work-section", label: "Work", aria: "Jump to Selected Systems" },
   { id: "systems-index", label: "Index", aria: "Jump to Systems and Research Index" },
-  { id: "briefs", label: "Briefs", aria: "Jump to Dossier and Role CVs" },
   { id: "craft", label: "Craft", aria: "Jump to Craft and Explorations" },
 ];
 
@@ -105,8 +104,8 @@ export function FloatingDock({
         <div className="flex items-center gap-0.5 sm:gap-1">
           <button
             type="button"
-            onMouseEnter={() => setHoveredIdx(4)}
-            style={{ transform: scaleForIdx(4) }}
+            onMouseEnter={() => setHoveredIdx(3)}
+            style={{ transform: scaleForIdx(3) }}
             onClick={() => {
               playMechanicalTick("click", soundEnabled);
               onOpenPalette();
@@ -122,8 +121,8 @@ export function FloatingDock({
           <button
             type="button"
             aria-pressed={viewMode === "markdown"}
-            onMouseEnter={() => setHoveredIdx(5)}
-            style={{ transform: scaleForIdx(5) }}
+            onMouseEnter={() => setHoveredIdx(4)}
+            style={{ transform: scaleForIdx(4) }}
             onClick={() => {
               playMechanicalTick("snap", soundEnabled);
               onToggleViewMode();
@@ -142,8 +141,8 @@ export function FloatingDock({
           <button
             type="button"
             aria-pressed={theme === "dark"}
-            onMouseEnter={() => setHoveredIdx(6)}
-            style={{ transform: scaleForIdx(6) }}
+            onMouseEnter={() => setHoveredIdx(5)}
+            style={{ transform: scaleForIdx(5) }}
             onClick={() => {
               playMechanicalTick("click", soundEnabled);
               onToggleTheme();
@@ -158,8 +157,8 @@ export function FloatingDock({
           <button
             type="button"
             aria-pressed={soundEnabled}
-            onMouseEnter={() => setHoveredIdx(7)}
-            style={{ transform: scaleForIdx(7) }}
+            onMouseEnter={() => setHoveredIdx(6)}
+            style={{ transform: scaleForIdx(6) }}
             onClick={() => onToggleSound()}
             aria-label={soundEnabled ? "Mute sound effects" : "Enable sound effects"}
             title={soundEnabled ? "Sound on" : "Sound off"}

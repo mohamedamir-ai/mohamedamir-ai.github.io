@@ -6,7 +6,6 @@
   "regions": ["GCC (Dubai/Riyadh)", "Europe (CET)", "Global Remote"],
   "url": "__SITE_URL__",
   "contact": "amir@cupelx.com",
-  "phone": "+20 155 622 8801",
   "contentSignal": "search=yes, ai-input=yes, ai-train=no",
   "markdownNegotiation": {
     "acceptHeader": "text/markdown",
@@ -35,10 +34,6 @@
     "llmsTxt": "__SITE_URL__/llms.txt",
     "llmsFullTxt": "__SITE_URL__/llms-full.txt",
     "indexMd": "__SITE_URL__/index.md",
-    "systemsDossierPdf": "__SITE_URL__/docs/Mohamed_Amir_ElMetwally_Systems_Proof_Dossier.pdf",
-    "aiAgentCvPdf": "__SITE_URL__/docs/Mohamed_Amir_ElMetwally_AI_Agent_Engineer_CV.pdf",
-    "gtmCvPdf": "__SITE_URL__/docs/Mohamed_Amir_ElMetwally_GTM_Engineer_CV.pdf",
-    "foundersAssociateCvPdf": "__SITE_URL__/docs/Mohamed_Amir_ElMetwally_Founders_Associate_AI_CV.pdf",
     "cupelx": "https://cupelx.com",
     "github": "https://github.com/mohamedamir-ai",
     "linkedin": "https://www.linkedin.com/in/itsmohamedamir"

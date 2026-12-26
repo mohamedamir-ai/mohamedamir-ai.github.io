@@ -32,7 +32,6 @@ import { stepSpring } from "../src/lib/motion";
 import { buildSchemaGraph } from "../src/lib/schemaGraph";
 import {
   CONTENT_SIGNAL_HEADER,
-  DOWNLOADABLE_BRIEFS,
   PRINCIPAL_PROFILE,
   SITE_URL,
 } from "../src/lib/siteConfig";
@@ -82,6 +81,8 @@ const PURGED_PATTERNS: readonly { label: string; regex: RegExp }[] = [
   { label: "NotionByAmir", regex: /notionbyamir/i },
   { label: "pages.dev", regex: /\.pages\.dev/i },
   { label: "legacy phone", regex: /100[\s-]*560[\s-]*5299/ },
+  { label: "private phone", regex: /155[\s-]*622[\s-]*8801/ },
+  { label: "public docs pdf", regex: /\/docs\//i },
   { label: "low-maintenance", regex: /low[-\s]maintenance/i },
   { label: "seeking full-time", regex: /seeking full[-\s]time/i },
   { label: "Endto typo", regex: /\bendto\b|endto--end/i },
@@ -278,12 +279,12 @@ describe("Content hygiene, public commercial safety, manifests & bundle constrai
     }
   });
 
-  it("validates public/agents.json, JSON-LD graph, and downloadable PDFs", () => {
+  it("validates public/agents.json, JSON-LD graph, and absence of public PDF rack", () => {
     const rawAgents = fs.readFileSync(path.join(ROOT, "public/agents.json"), "utf8");
     const parsed = JSON.parse(rawAgents.replaceAll("__SITE_URL__", SITE_URL)) as Record<string, unknown>;
     expect(parsed["name"]).toBe(PRINCIPAL_PROFILE.name);
     expect(parsed["contact"]).toBe("amir@cupelx.com");
-    expect(parsed["phone"]).toBe("+20 155 622 8801");
+    expect(parsed["phone"]).toBeUndefined();
 
     const graph = buildSchemaGraph(SITE_URL);
     expect(graph["@graph"]).toHaveLength(12);
@@ -291,13 +292,7 @@ describe("Content hygiene, public commercial safety, manifests & bundle constrai
 
     const dossier = executeGetPrincipalSystemsDossier();
     expect(dossier.systems).toHaveLength(10);
-    expect(dossier.briefs).toHaveLength(4);
-
-    for (const brief of DOWNLOADABLE_BRIEFS) {
-      const pdfPath = path.join(ROOT, "public", brief.href.replace(/^\//, ""));
-      expect(fs.existsSync(pdfPath), `missing PDF ${pdfPath}`).toBe(true);
-      expect(fs.statSync(pdfPath).size).toBeGreaterThan(10000);
-    }
+    expect(fs.existsSync(path.join(ROOT, "public/docs"))).toBe(false);
   });
 
   it("keeps client JS gzipped size strictly below 150 KB when dist/ exists", () => {

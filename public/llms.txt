@@ -3,7 +3,7 @@
 > AI Systems, GTM & Forward-Deployed Workflow Architect (GCC / Europe / Global Remote)
 
 Canonical URL: __SITE_URL__
-Contact: amir@cupelx.com | +20 155 622 8801
+Contact: amir@cupelx.com
 GitHub: https://github.com/mohamedamir-ai
 LinkedIn: https://www.linkedin.com/in/itsmohamedamir
 
@@ -22,13 +22,6 @@ LinkedIn: https://www.linkedin.com/in/itsmohamedamir
 - 08 AmirFlow Bilingual Voice Capsule: Native Rust + Tauri v2 Windows voice capsule (3.5 MB installer, 33 MB RAM, 10 ms forced alignment, 21 ms UIA password-field refusal).
 - 09 API-Forensics & Multi-Pool Router: 282 probes across 35 fingerprints checking thinking.signature mutations (HTTP 400 expected), DSML leak scans, and max_tokens=5 billing clamps.
 - 10 Motion & Voice-Diff Studio: 60fps frame-locked motion engine with optical-flow dissection, 48kHz procedural foley, HarfBuzz calligraphy, 153 voice rules, and 178 visual rules.
-
-## Downloadable Briefs & Role CVs
-
-- Systems Proof-of-Work Architecture Dossier: __SITE_URL__/docs/Mohamed_Amir_ElMetwally_Systems_Proof_Dossier.pdf
-- AI Agent & Forward-Deployed Workflow Engineer CV: __SITE_URL__/docs/Mohamed_Amir_ElMetwally_AI_Agent_Engineer_CV.pdf
-- GTM Engineer CV: __SITE_URL__/docs/Mohamed_Amir_ElMetwally_GTM_Engineer_CV.pdf
-- Founder's Associate CV: __SITE_URL__/docs/Mohamed_Amir_ElMetwally_Founders_Associate_AI_CV.pdf
 
 ## Agent Endpoints
 

@@ -9,8 +9,6 @@
     "/fonts/*",
     "/images/*",
     "/media/*",
-    "/docs/*",
-    "/*.pdf",
     "/*.png",
     "/*.webp",
     "/*.svg",
