@@ -107,6 +107,11 @@ ${pipelineLines}
 
 ${systemSections}
 
+## Engineering Primitives
+
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour extraction split at dy/dx == 0 and rendered as 1 closed SVG path (0 U+0640 tatweel).
+- Agent-Native Markdown & WebMCP: Edge-negotiated Markdown plus read-only navigator.modelContext tools (document.modelContext fallback).
+
 ## Discovery Endpoints
 
 - Endpoints: ${base}/llms.txt | ${base}/llms-full.txt | ${base}/agents.json | ${base}/index.md

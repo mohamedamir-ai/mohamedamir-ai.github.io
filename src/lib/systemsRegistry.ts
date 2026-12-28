@@ -187,7 +187,7 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
       "USD/SAR pricing computes outside LLM prose at the exact 3.75 peg ($1,500 / 5,625 SAR fixture).",
     ],
     markdownLine:
-      "Rust/Tauri + Python account intelligence engine running multi-signal account scoring, ERP readiness and headcount qualification gates, and exact GCC USD/SAR scoping (3.75 peg).",
+      "Rust/Tauri + Python account intelligence engine running multi-signal account scoring, ERP readiness and headcount qualification gates, and exact GCC USD/SAR scoping ($1,500 USD / 5,625 SAR at the 3.75 peg).",
     schemaCategory: "BusinessApplication",
     operatingSystem: "Linux, Windows",
   },
