@@ -29,7 +29,7 @@ Shipping financial compliance engines, sovereign optimizers, outbound GTM system
 
 ## 03 / Hermes Account Intelligence & Qualification Engine
 
-- Scope: Rust/Tauri + Python account intelligence engine running multi-signal account scoring, ERP readiness and headcount qualification gates, and exact GCC USD/SAR scoping (3.75 peg).
+- Scope: Rust/Tauri + Python account intelligence engine running multi-signal account scoring, ERP readiness and headcount qualification gates, and exact GCC USD/SAR scoping ($1,500 USD / 5,625 SAR at the 3.75 peg).
 - Refusal: Accounts missing ERP readiness or the 25-staff floor stop before pricing or brief generation.
 
 ## 04 / Kamavi Onboarding & Studio Pulse
@@ -66,6 +66,11 @@ Shipping financial compliance engines, sovereign optimizers, outbound GTM system
 
 - Scope: Frame-locked 60fps render pipeline with HarfBuzz Arabic shaping, optical-flow dissection, 48kHz procedural foley, and edit-diff voice memory (153 voice rules from 66 edit diffs, 178 visual rules across 150 audits).
 - Refusal: Blocks robotic phrasing and clipped Arabic frames using rules mined from real edit diffs.
+
+## Engineering Primitives
+
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour extraction split at dy/dx == 0 and rendered as 1 closed SVG path (0 U+0640 tatweel).
+- Agent-Native Markdown & WebMCP: Edge-negotiated Markdown plus read-only navigator.modelContext tools (document.modelContext fallback).
 
 ## Discovery Endpoints
 
