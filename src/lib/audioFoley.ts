@@ -25,7 +25,7 @@ function ensureContextFromGesture(): AudioContext | null {
 }
 
 /**
- * Gesture-safe Web Audio watchmaker micro-foley (< 20ms transient).
+ * Gesture-safe Web Audio micro-click helper (< 20ms transient, muted by default).
  * Must ONLY be invoked inside explicit pointer/keyboard user event handlers when enabled === true.
  */
 export function playMechanicalTick(kind: FoleyKind, enabled: boolean): void {

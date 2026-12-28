@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { playMechanicalTick } from "../lib/audioFoley";
 import { type MocxView, evaluateMocxOperations } from "../lib/instruments";
+import { SYSTEM_BY_ID } from "../lib/systemsRegistry";
 
 interface InstrumentMocxProps {
   soundEnabled: boolean;
@@ -116,10 +117,10 @@ export function InstrumentMocx({
             id="title-mocx"
             className="m-0 text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]"
           >
-            Arweqah Alreyadah (Vision 2030 &amp; MoCX)
+            {SYSTEM_BY_ID.mocx.title}
           </h2>
           <p className="mt-1 mb-0 text-sm text-[var(--ink-secondary)]">
-            AI Solutions &amp; internal AI R&amp;D lead across 50+ Saudi Vision 2030 programs.
+            {SYSTEM_BY_ID.mocx.surfaceBlurb}
           </p>
         </div>
 

@@ -295,7 +295,7 @@ function SchematicNodesSvg({ spec }: { spec: SystemSchematicSpec }) {
 export function PatternSchematicPanel({ kind }: { kind: SchematicKind }) {
   const spec = SYSTEM_BY_ID[kind].schematic;
   return (
-    <div className="mt-4 space-y-2.5 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-well)] p-3.5">
+    <div className="space-y-2.5 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-well)] p-3.5">
       <div className="font-mono text-[11px] text-[var(--ink-secondary)]">{spec.title}</div>
       <SchematicNodesSvg spec={spec} />
       <p className="m-0 font-mono text-[11px] text-[var(--ink-secondary)]">{spec.boundary}</p>

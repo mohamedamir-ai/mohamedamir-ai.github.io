@@ -79,7 +79,7 @@ export function App() {
 
   useEffect(() => {
     if (viewMode !== "human" || typeof IntersectionObserver === "undefined") return;
-    const ids = ["work-section", "systems-index", "craft"];
+    const ids = ["work-section", "systems-index", "primitives"];
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -133,16 +133,21 @@ export function App() {
     });
   }, []);
 
-  const handleCopyText = useCallback(async (text: string, label: string) => {
+  const handleCopyText = useCallback(async (text: string, label: string): Promise<boolean> => {
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
+        setCopiedNotice(`Copied ${label}`);
+        window.setTimeout(() => setCopiedNotice(""), 2400);
+        return true;
       }
-      setCopiedNotice(`Copied ${label}`);
-      window.setTimeout(() => setCopiedNotice(""), 2400);
-    } catch {
-      setCopiedNotice(`${label}: ${text}`);
+      setCopiedNotice(`Clipboard unavailable for ${label}`);
       window.setTimeout(() => setCopiedNotice(""), 3200);
+      return false;
+    } catch {
+      setCopiedNotice(`Copy failed for ${label}`);
+      window.setTimeout(() => setCopiedNotice(""), 3200);
+      return false;
     }
   }, []);
 
@@ -189,8 +194,8 @@ export function App() {
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-2 font-mono text-[11px] text-[var(--ink-secondary)]">
                 <span>{PRINCIPAL_PROFILE.regionLine}</span>
-                <span aria-hidden="true">·</span>
-                <bdi dir="ltr" data-numeric-readout="true" className="tabular-nums">
+                <span className="hidden sm:inline" aria-hidden="true">·</span>
+                <bdi dir="ltr" data-numeric-readout="true" className="whitespace-nowrap tabular-nums">
                   {cairoTime} EET
                 </bdi>
               </div>
@@ -205,11 +210,11 @@ export function App() {
 
           <p
             data-intro-copy="true"
-            className="mt-2.5 mb-0 max-w-[60ch] text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[15px]"
+            className="mt-2.5 mb-0 max-w-[64ch] text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[15px]"
           >
-            Shipping agent workflows, outbound GTM engines, and executive BI across GCC, Europe,
-            and US teams using Claude Code, Antigravity, Custom Claude Skills, MCP Servers, n8n,
-            Make.com, Python, TypeScript, and deterministic evals.
+            Shipping financial compliance engines, sovereign optimizers, outbound GTM systems, and
+            executive BI across GCC, Europe, and US teams using Python, TypeScript, Rust, FastAPI,
+            PostgreSQL, n8n, Claude Code, and MCP servers.
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -229,6 +234,20 @@ export function App() {
               className="spring-btn inline-flex min-h-[40px] items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--ink-primary)]"
             >
               Contact
+            </button>
+            <button
+              type="button"
+              data-testid="hero-agent-md"
+              onClick={() => {
+                playMechanicalTick("snap", soundEnabled);
+                setActiveSheet(null);
+                setViewMode("markdown");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="spring-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-well)] px-3.5 font-mono text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+            >
+              <IconCodeFile className="h-3.5 w-3.5" />
+              <span>Agent .md</span>
             </button>
             <a
               href={PRINCIPAL_PROFILE.github}
@@ -384,7 +403,7 @@ export function App() {
                 }}
                 onCopyCurl={() => {
                   playMechanicalTick("click", soundEnabled);
-                  void handleCopyText(
+                  return handleCopyText(
                     `curl -H "Accept: text/markdown" ${SITE_URL}/`,
                     "curl command",
                   );

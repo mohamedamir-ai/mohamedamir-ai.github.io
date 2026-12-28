@@ -297,23 +297,53 @@ export function buildPortfolioWebMcpTools(): readonly WebMcpToolDefinition[] {
   ];
 }
 
-export function registerPortfolioWebMcpTools(doc?: Document): () => void {
+type ModelContextHost = {
+  modelContext?: DocumentModelContextApi;
+};
+
+export function registerPortfolioWebMcpTools(
+  doc?: Document,
+  nav?: Navigator,
+): () => void {
+  const targetNav =
+    nav ?? (typeof navigator !== "undefined" ? navigator : undefined);
   const targetDoc =
     doc ?? (typeof document !== "undefined" ? document : undefined);
-  if (!targetDoc || !("modelContext" in targetDoc)) {
-    return () => {};
+
+  const hosts: DocumentModelContextApi[] = [];
+  if (
+    targetNav &&
+    "modelContext" in targetNav &&
+    (targetNav as unknown as ModelContextHost).modelContext &&
+    typeof (targetNav as unknown as ModelContextHost).modelContext?.registerTool === "function"
+  ) {
+    hosts.push((targetNav as unknown as ModelContextHost).modelContext!);
   }
-  const modelContext = (targetDoc as DocumentWithModelContext).modelContext;
-  if (!modelContext || typeof modelContext.registerTool !== "function") {
+  if (
+    targetDoc &&
+    "modelContext" in targetDoc &&
+    (targetDoc as DocumentWithModelContext).modelContext &&
+    typeof (targetDoc as DocumentWithModelContext).modelContext?.registerTool === "function"
+  ) {
+    const docCtx = (targetDoc as DocumentWithModelContext).modelContext!;
+    if (!hosts.includes(docCtx)) {
+      hosts.push(docCtx);
+    }
+  }
+
+  if (hosts.length === 0) {
     return () => {};
   }
 
   const controller = new AbortController();
-  for (const tool of buildPortfolioWebMcpTools()) {
-    try {
-      modelContext.registerTool(tool, { signal: controller.signal });
-    } catch {
-      // Ignore duplicate registration or browser policy denials cleanly.
+  const tools = buildPortfolioWebMcpTools();
+  for (const host of hosts) {
+    for (const tool of tools) {
+      try {
+        host.registerTool(tool, { signal: controller.signal });
+      } catch {
+        // Ignore duplicate registration or browser policy denials cleanly.
+      }
     }
   }
   return () => controller.abort();

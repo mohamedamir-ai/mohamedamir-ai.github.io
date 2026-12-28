@@ -25,7 +25,7 @@ interface FloatingDockProps {
 const SECTION_PILLS: readonly { id: string; label: string; aria: string }[] = [
   { id: "work-section", label: "Work", aria: "Jump to Selected Systems" },
   { id: "systems-index", label: "Index", aria: "Jump to Systems and Research Index" },
-  { id: "craft", label: "Craft", aria: "Jump to Craft and Explorations" },
+  { id: "primitives", label: "Protocols", aria: "Jump to Engineering Primitives" },
 ];
 
 export function FloatingDock({

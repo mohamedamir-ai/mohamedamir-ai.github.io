@@ -20,8 +20,8 @@ export function ContactSection({ soundEnabled }: ContactSectionProps) {
             </h2>
             <p className="mt-1.5 mb-0 text-sm leading-relaxed text-[var(--ink-primary)]">
               Available for high-impact AI Systems, Forward-Deployed Engineering, and GTM
-              Architecture mandates across GCC (Dubai/Riyadh), Europe (CET), and global remote
-              teams.
+              Architecture mandates across Cairo (UTC+2), GCC (Dubai / Riyadh), and EU &amp; US
+              overlap teams.
             </p>
           </div>
 

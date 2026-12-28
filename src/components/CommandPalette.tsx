@@ -79,11 +79,11 @@ export function CommandPalette({
         run: () => onJumpSection("contact"),
       },
       {
-        id: "jump-craft",
-        group: "Craft",
-        label: "Craft & Explorations (Kashida, Foley, Agent .md)",
+        id: "jump-primitives",
+        group: "Protocols",
+        label: "Engineering Primitives (Arabic Kashida SVG, Agent .md & WebMCP)",
         hint: "Jump",
-        run: () => onJumpSection("craft"),
+        run: () => onJumpSection("primitives"),
       },
       ...sheetActions,
       {

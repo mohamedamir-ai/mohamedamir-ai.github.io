@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { playMechanicalTick } from "../lib/audioFoley";
 import { type HermesScenario, evaluateHermesPipeline } from "../lib/instruments";
+import { SYSTEM_BY_ID } from "../lib/systemsRegistry";
 
 interface InstrumentHermesProps {
   soundEnabled: boolean;
@@ -21,11 +22,12 @@ export function InstrumentHermes({
 }: InstrumentHermesProps) {
   const [scenario, setScenario] = useState<HermesScenario>("qualified");
   const state = useMemo(() => evaluateHermesPipeline(scenario), [scenario]);
+  const sys = SYSTEM_BY_ID.hermes;
   const isLight = theme === "light";
 
   return (
     <article
-      id="work-hermes"
+      id={sys.domId}
       aria-labelledby="title-hermes"
       className="gallery-card flex flex-col justify-between rounded-[22px] p-3.5 sm:p-4"
     >
@@ -43,7 +45,7 @@ export function InstrumentHermes({
               isLight ? "text-[#4b505a]" : "text-[#a5abb8]"
             }`}
           >
-            Rust/Tauri + Python Gate
+            Account Intelligence · 3.75 Peg
           </span>
           <span
             data-testid="hermes-verdict-badge"
@@ -98,7 +100,7 @@ export function InstrumentHermes({
             }`}
           >
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2">
-              <div className="min-w-0 truncate text-xs font-semibold">
+              <div className="min-w-0 overflow-hidden truncate text-xs font-semibold">
                 {state.companySample}
               </div>
               <div
@@ -111,26 +113,33 @@ export function InstrumentHermes({
               </div>
             </div>
             <div
-              className={`mt-1 font-mono text-[11px] ${
+              className={`mt-1 flex flex-wrap items-center justify-between gap-1 font-mono text-[10.5px] ${
                 isLight ? "text-[#4b505a]" : "text-[#a5abb8]"
               }`}
             >
-              {state.segment}
+              <span>{state.erpReadiness}</span>
+              <span data-numeric-readout="true" className="tabular-nums">
+                Score {state.signalScore}/100
+              </span>
             </div>
             <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-current/10 pt-2 font-mono text-[11px]">
               <div>
                 <div className={`text-[10px] ${isLight ? "text-[#5d626e]" : "text-[#8d94a2]"}`}>
-                  Dual-Currency Scope
+                  GCC Scope (USD / SAR)
                 </div>
-                <div data-numeric-readout="true" className="mt-0.5 font-semibold tabular-nums">
+                <div
+                  data-testid="hermes-scope-readout"
+                  data-numeric-readout="true"
+                  className="mt-0.5 font-semibold tabular-nums"
+                >
                   {state.qualified
-                    ? `$${state.scopeUsd.toLocaleString("en-US")} / ${state.scopeEgp.toLocaleString("en-US")} EGP`
+                    ? `$${state.scopeUsd.toLocaleString("en-US")} / ${state.scopeSar.toLocaleString("en-US")} SAR`
                     : "Hold ($0)"}
                 </div>
               </div>
               <div className="text-right">
                 <div className={`text-[10px] ${isLight ? "text-[#5d626e]" : "text-[#8d94a2]"}`}>
-                  Sequence Queue
+                  Output
                 </div>
                 <div className="mt-0.5 font-semibold">
                   {state.qualified ? state.channels.join(" + ") : "Refused"}
@@ -155,10 +164,10 @@ export function InstrumentHermes({
             id="title-hermes"
             className="m-0 text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]"
           >
-            Hermes GTM Engine
+            {sys.shortTitle}
           </h2>
           <p className="mt-1 mb-0 text-sm text-[var(--ink-secondary)]">
-            Multi-node directory harvesting, ICP gates, and dual-currency scoping.
+            {sys.surfaceBlurb}
           </p>
         </div>
 

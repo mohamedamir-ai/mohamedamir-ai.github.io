@@ -5,6 +5,7 @@ import {
   type KamaviStage,
   evaluateKamaviOnboarding,
 } from "../lib/instruments";
+import { SYSTEM_BY_ID } from "../lib/systemsRegistry";
 
 interface InstrumentKamaviProps {
   soundEnabled: boolean;
@@ -76,23 +77,23 @@ export function InstrumentKamavi({ soundEnabled, onOpenNotes }: InstrumentKamavi
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 font-mono">
-          <div className="rounded-[8px] border border-white/10 bg-[#14171d] px-2.5 py-1.5">
-            <div className="text-[10px] text-[#9ea5b3]">Cycle Time</div>
+        <div className="grid grid-cols-3 gap-1.5 font-mono sm:gap-2">
+          <div className="min-w-0 rounded-[8px] border border-white/10 bg-[#14171d] px-1.5 py-1.5 sm:px-2.5">
+            <div className="truncate text-[9px] text-[#9ea5b3] sm:text-[10px]">Provisioning</div>
             <div data-numeric-readout="true" className="text-xs font-semibold text-[#f4f4f6] tabular-nums">
               {state.totalSeconds}s
             </div>
           </div>
-          <div className="rounded-[8px] border border-white/10 bg-[#14171d] px-2.5 py-1.5">
-            <div className="text-[10px] text-[#9ea5b3]">E-Sign Fee</div>
-            <div data-numeric-readout="true" className="text-xs font-semibold text-[#6ee7b7] tabular-nums">
-              ${state.esignSeatCostUsd} / seat
+          <div className="min-w-0 rounded-[8px] border border-white/10 bg-[#14171d] px-1.5 py-1.5 sm:px-2.5">
+            <div className="truncate text-[9px] text-[#9ea5b3] sm:text-[10px]">Manual Steps</div>
+            <div data-numeric-readout="true" className="whitespace-nowrap text-xs font-semibold text-[#6ee7b7] tabular-nums">
+              {state.manualStepsBefore} -&gt; {state.manualStepsAfter}
             </div>
           </div>
-          <div className="rounded-[8px] border border-white/10 bg-[#14171d] px-2.5 py-1.5">
-            <div className="text-[10px] text-[#9ea5b3]">Error Drop</div>
+          <div className="min-w-0 rounded-[8px] border border-white/10 bg-[#14171d] px-1.5 py-1.5 sm:px-2.5">
+            <div className="truncate text-[9px] text-[#9ea5b3] sm:text-[10px]">Handoff Errors</div>
             <div data-numeric-readout="true" className="text-xs font-semibold text-[#f4f4f6] tabular-nums">
-              {state.handoffErrorCutPct}%+
+              -{state.handoffErrorCutPct}%+
             </div>
           </div>
         </div>
@@ -104,10 +105,10 @@ export function InstrumentKamavi({ soundEnabled, onOpenNotes }: InstrumentKamavi
             id="title-kamavi"
             className="m-0 text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]"
           >
-            Kamavi Onboarding &amp; Studio Pulse
+            {SYSTEM_BY_ID.kamavi.title}
           </h2>
           <p className="mt-1 mb-0 text-sm text-[var(--ink-secondary)]">
-            Google Workspace Add-on, RFC-2822 MIME, ISO-32000 PDFs, and BI cockpits.
+            {SYSTEM_BY_ID.kamavi.surfaceBlurb}
           </p>
         </div>
 

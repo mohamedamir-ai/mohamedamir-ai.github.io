@@ -131,7 +131,27 @@ const mdTokens = await emitStaticMarkdownAndSchema();
 
 for (const checkRel of ["index.html", "agents.json", "llms.txt", "llms-full.txt", "index.md", "sitemap.xml"]) {
   const txt = fs.readFileSync(path.join(DIST_DIR, checkRel), "utf8").toLowerCase();
-  for (const banned of ["notionbyamir", ".pages.dev", "100 560 5299", "155 622 8801", "+20 155", "/docs/", "low-maintenance", "seeking full-time"]) {
+  for (const banned of [
+    "notionbyamir",
+    ".pages.dev",
+    "100 560 5299",
+    "155 622 8801",
+    "+20 155",
+    "/docs/",
+    "low-maintenance",
+    "seeking full-time",
+    "watchmaker foley",
+    "117,000 egp",
+    "117,600 egp",
+    "54-regulatory",
+    "python fraction checks",
+    "mena pharma distributor",
+    "directory harvesting",
+    "make.com",
+    "custom claude skills",
+    "three small studies",
+    "wispr",
+  ]) {
     if (txt.includes(banned)) {
       throw new Error(`Forbidden string '${banned}' leaked in dist/${checkRel}`);
     }

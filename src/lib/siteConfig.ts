@@ -9,7 +9,7 @@ export const CONTENT_SIGNAL_HEADER = "search=yes, ai-input=yes, ai-train=no";
 export const SUPPORTED_ERPS = [
   "Odoo",
   "SAP Business One",
-  "Dynamics 365",
+  "NetSuite",
 ] as const;
 
 export const PRINCIPAL_PROFILE = {
@@ -17,7 +17,7 @@ export const PRINCIPAL_PROFILE = {
   shortName: "Mohamed Amir",
   role: "AI Systems, GTM & Forward-Deployed Workflow Architect",
   location: "Cairo, Egypt (UTC+2)",
-  regionLine: "GCC (Dubai/Riyadh) · Europe (CET) · Global Remote",
+  regionLine: "Cairo (UTC+2) · GCC (Dubai / Riyadh) · EU & US Overlap",
   email: "amir@cupelx.com",
   linkedin: "https://www.linkedin.com/in/itsmohamedamir",
   github: "https://github.com/mohamedamir-ai",

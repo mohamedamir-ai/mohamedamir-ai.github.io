@@ -99,7 +99,7 @@ export function renderPortfolioMarkdown(siteUrl: string = SITE_URL): string {
 
 ## Engineering Premise
 
-Shipping production AI agent systems, outbound GTM engines, and deterministic operational workflows using Claude Code, Antigravity, Custom Claude Skills, MCP Servers, n8n, Make.com, Python, and TypeScript.
+Shipping financial compliance engines, sovereign optimizers, outbound GTM systems, and executive BI across GCC, Europe, and US teams using Python, TypeScript, Rust, FastAPI, PostgreSQL, n8n, Claude Code, and MCP servers.
 
 ## Verification Pipeline
 
@@ -110,6 +110,6 @@ ${systemSections}
 ## Discovery Endpoints
 
 - Endpoints: ${base}/llms.txt | ${base}/llms-full.txt | ${base}/agents.json | ${base}/index.md
-- WebMCP Tools (document.modelContext): get_principal_systems_dossier, simulate_deterministic_audit_gate
+- WebMCP Tools (navigator.modelContext with document.modelContext fallback): get_principal_systems_dossier, simulate_deterministic_audit_gate
 `;
 }

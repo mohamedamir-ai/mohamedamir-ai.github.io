@@ -10,6 +10,7 @@ export interface CupelxLineItem {
   approvedUsd: number;
   flagged: boolean;
   ruleRef: string;
+  pageRef: string;
   note: string;
 }
 
@@ -73,6 +74,7 @@ export function cupelxReducer(
           approvedUsd: wireHeld ? 0 : 48000,
           flagged: wireHeld,
           ruleRef: "EDA-6WAY-LOT",
+          pageRef: "p.1 Inv / p.3 CoA",
           note: wireHeld
             ? "Hard hold: B vs 8 OCR homoglyph mismatch blocks wire release."
             : "Unverified by free-text summary.",
@@ -84,6 +86,7 @@ export function cupelxReducer(
           approvedUsd: claimComputed ? 0 : 5675,
           flagged: claimComputed,
           ruleRef: "ICC-A-COLD",
+          pageRef: "p.5 Logger",
           note: "MKT 7.22 C (8.21 C excluding freeze); quarantine + ICC-A claim drafted.",
         },
         {
@@ -93,6 +96,7 @@ export function cupelxReducer(
           approvedUsd: claimComputed ? 0 : 2925,
           flagged: claimComputed,
           ruleRef: "TENDER-CR",
+          pageRef: "p.6 Tender",
           note: "Matches credit note against awarded tender bracket ($2,925.00).",
         },
       ],
@@ -131,6 +135,7 @@ export function cupelxReducer(
           approvedUsd: 5073,
           flagged: false,
           ruleRef: "GRN-2115",
+          pageRef: "p.1 Inv",
           note: "Matches base customs manifest.",
         },
         {
@@ -140,6 +145,7 @@ export function cupelxReducer(
           approvedUsd: 340,
           flagged: false,
           ruleRef: "EIR-FREE-7D",
+          pageRef: "p.2 EIR",
           note: "Unchecked against 6 of 7 used free days.",
         },
         {
@@ -149,6 +155,7 @@ export function cupelxReducer(
           approvedUsd: 562,
           flagged: false,
           ruleRef: "RCPT-8PCT",
+          pageRef: "p.4 Receipt",
           note: "Silent 8% receipt spread accepted.",
         },
         {
@@ -158,6 +165,7 @@ export function cupelxReducer(
           approvedUsd: 2475,
           flagged: false,
           ruleRef: "COGS-5110",
+          pageRef: "p.5 GL",
           note: "Posted raw without sold vs open inventory split.",
         },
       ],
@@ -193,6 +201,7 @@ export function cupelxReducer(
         approvedUsd: 5073,
         flagged: false,
         ruleRef: "GRN-2115",
+        pageRef: "p.1 Inv",
         note: "Verified against port authority receipt.",
       },
       {
@@ -202,6 +211,7 @@ export function cupelxReducer(
         approvedUsd: stage >= 1 ? 0 : 340,
         flagged: stage >= 1,
         ruleRef: "EIR-FREE-7D",
+        pageRef: "p.2 EIR",
         note: "Container MSKU9084412 returned inside 7-day terminal allowance.",
       },
       {
@@ -211,6 +221,7 @@ export function cupelxReducer(
         approvedUsd: stage >= 2 ? 0 : 562,
         flagged: stage >= 2,
         ruleRef: "RCPT-8PCT",
+        pageRef: "p.4 Receipt",
         note: "8.0% unbacked spread lacks third-party voucher.",
       },
       {
@@ -220,6 +231,7 @@ export function cupelxReducer(
         approvedUsd: 2475,
         flagged: false,
         ruleRef: "COGS-5110",
+        pageRef: "p.5 GL",
         note: "Entry B routes $1,485.00 to DR 5110 and $990.00 to open stock landed cost.",
       },
     ],
@@ -952,20 +964,32 @@ export type ForgeScenario = "verified" | "breach";
 
 export const FORGE_VERIFIED_METRICS = {
   rustLoc: 17275,
-  twinGates: 8,
+  twinGates: 5,
   criticSlots: 2,
   governanceInvariant: "A recorded statement does not itself authorize execution.",
 } as const;
 
+export type ForgeGateId =
+  | "worktree"
+  | "secret_fence"
+  | "test_suite"
+  | "cross_critic"
+  | "twin_gate";
+
 export interface ForgeGateNode {
-  id: "worktree" | "critic" | "twin";
+  id: ForgeGateId;
+  num: string;
   label: string;
+  checkCmd: string;
+  detail: string;
   passed: boolean;
 }
 
 export interface ForgeGateState {
   scenario: ForgeScenario;
   quarantined: boolean;
+  passedCount: number;
+  gateCount: number;
   mainStatus: "Sealed to main" | "Main untouched";
   verdictCode: "SEALED_TO_MAIN" | "QUARANTINED_OFF_MAIN";
   gates: readonly ForgeGateNode[];
@@ -973,16 +997,61 @@ export interface ForgeGateState {
 
 export function evaluateForgeGate(scenario: ForgeScenario): ForgeGateState {
   const quarantined = scenario === "breach";
+  const gates: readonly ForgeGateNode[] = [
+    {
+      id: "worktree",
+      num: "01",
+      label: "Worktree",
+      checkCmd: "git worktree add --detach /tmp/sandbox",
+      detail: "Runs candidate edits inside an isolated git worktree so main stays untouched.",
+      passed: true,
+    },
+    {
+      id: "secret_fence",
+      num: "02",
+      label: "Secret Fence",
+      checkCmd: "scan-diff --deny .env,*.db,keys",
+      detail: "Blocks API keys, tokens, credential files, and live SQLite DB mutations.",
+      passed: true,
+    },
+    {
+      id: "test_suite",
+      num: "03",
+      label: "Test Suite",
+      checkCmd: "tsc --noEmit && vitest run && ast.parse",
+      detail: "Executes typecheck, unit assertions, and syntax checks inside the sandbox.",
+      passed: true,
+    },
+    {
+      id: "cross_critic",
+      num: "04",
+      label: "Cross-Critic",
+      checkCmd: "harnessctl critic --diff",
+      detail: quarantined
+        ? "BLOCKED_P0: Dual-family diff critic flagged an unverified boundary mutation."
+        : "Dual-family model diff audit returned 0 P0 / 0 P1 findings.",
+      passed: !quarantined,
+    },
+    {
+      id: "twin_gate",
+      num: "05",
+      label: "Twin Gate",
+      checkCmd: "verify_portfolio_qa.py && hermes-twin-test",
+      detail: quarantined
+        ? "QUARANTINED: Release gate stopped merge after critic veto; main stayed clean."
+        : "Headless browser QA and clean-room leak checks passed before sealing main.",
+      passed: !quarantined,
+    },
+  ];
+  const passedCount = gates.filter((g) => g.passed).length;
   return {
     scenario,
     quarantined,
+    passedCount,
+    gateCount: gates.length,
     mainStatus: quarantined ? "Main untouched" : "Sealed to main",
     verdictCode: quarantined ? "QUARANTINED_OFF_MAIN" : "SEALED_TO_MAIN",
-    gates: [
-      { id: "worktree", label: "Worktree", passed: true },
-      { id: "critic", label: "Cross-Critic", passed: !quarantined },
-      { id: "twin", label: "8-Gate Twin", passed: !quarantined },
-    ],
+    gates,
   };
 }
 
@@ -1049,27 +1118,30 @@ export function evaluateStudioTimeline(
 }
 
 // ============================================================================
-// Instrument 03 (Bento): Hermes Multi-Node Outbound GTM Signal Engine
+// Instrument 03 (Bento): Hermes Account Intelligence & Qualification Engine
 // ============================================================================
 
 export type HermesScenario = "qualified" | "under_headcount" | "out_of_icp";
 
 export const HERMES_VERIFIED_METRICS = {
   stack: "Rust/Tauri + Python",
-  currencies: "Dual-Currency (USD / EGP)",
-  channels: "Email + LinkedIn",
-  gateMode: "Deterministic ICP Gate",
+  currencies: "USD / SAR (3.75 Peg)",
+  channels: "Account Brief + LinkedIn",
+  gateMode: "ERP & Headcount Gate",
+  sarPeg: 3.75,
 } as const;
 
 export interface HermesPipelineState {
   scenario: HermesScenario;
   qualified: boolean;
-  verdictCode: "QUEUED_FOR_SEQUENCE" | "REJECTED_HEADCOUNT_FLOOR" | "REJECTED_OUT_OF_ICP";
+  verdictCode: "QUEUED_FOR_BRIEF" | "REJECTED_HEADCOUNT_FLOOR" | "REJECTED_OUT_OF_ICP";
   companySample: string;
   headcount: number;
   segment: string;
+  erpReadiness: string;
+  signalScore: number;
   scopeUsd: number;
-  scopeEgp: number;
+  scopeSar: number;
   channels: readonly string[];
   reason: string;
 }
@@ -1080,13 +1152,15 @@ export function evaluateHermesPipeline(scenario: HermesScenario): HermesPipeline
       scenario,
       qualified: false,
       verdictCode: "REJECTED_HEADCOUNT_FLOOR",
-      companySample: "Regional Trading Co.",
+      companySample: "Gulf Equipment Workshop",
       headcount: 11,
-      segment: "Import / Freight",
+      segment: "Light Fabrication",
+      erpReadiness: "Spreadsheets Only",
+      signalScore: 34,
       scopeUsd: 0,
-      scopeEgp: 0,
+      scopeSar: 0,
       channels: [],
-      reason: "Blocked before sequence entry: headcount 11 sits below deterministic floor (25).",
+      reason: "Blocked before scoping: headcount 11 sits below the 25-staff floor.",
     };
   }
   if (scenario === "out_of_icp") {
@@ -1097,23 +1171,27 @@ export function evaluateHermesPipeline(scenario: HermesScenario): HermesPipeline
       companySample: "Consumer Retail Group",
       headcount: 84,
       segment: "B2C Apparel",
+      erpReadiness: "POS Only",
+      signalScore: 21,
       scopeUsd: 0,
-      scopeEgp: 0,
+      scopeSar: 0,
       channels: [],
-      reason: "Blocked before scoping: sector outside B2B trade, pharma, and logistics ICP.",
+      reason: "Blocked before scoping: sector sits outside B2B industrial and logistics ICP.",
     };
   }
   return {
     scenario,
     qualified: true,
-    verdictCode: "QUEUED_FOR_SEQUENCE",
-    companySample: "MENA Pharma Distributor",
+    verdictCode: "QUEUED_FOR_BRIEF",
+    companySample: "GCC Industrial Distribution",
     headcount: 140,
-    segment: "Pharma & Cold-Chain",
-    scopeUsd: 2400,
-    scopeEgp: 117600,
-    channels: ["Email", "LinkedIn"],
-    reason: "Cleared ICP + headcount gate; dual-currency scope locked outside LLM math.",
+    segment: "Industrial Supply & Logistics",
+    erpReadiness: "Odoo / SAP B1 Verified",
+    signalScore: 92,
+    scopeUsd: 1500,
+    scopeSar: 5625,
+    channels: ["Account Brief", "LinkedIn"],
+    reason: "Cleared ERP readiness and 25+ headcount gate; GCC scope locked at 3.75 SAR peg.",
   };
 }
 
@@ -1125,6 +1203,8 @@ export type KamaviStage = 0 | 1 | 2 | 3;
 
 export const KAMAVI_VERIFIED_METRICS = {
   onboardingSeconds: 30,
+  manualStepsBefore: 14,
+  manualStepsAfter: 1,
   esignSeatCostUsd: 0,
   pdfPages: 4,
   handoffErrorCutPct: 50,
@@ -1159,7 +1239,7 @@ export const KAMAVI_STEPS: readonly KamaviStepSpec[] = [
   {
     stage: 2,
     shortLabel: "Verify",
-    title: "Make.com + Stripe + Notion Gate",
+    title: "Stripe + Notion State Gate",
     detail: "State machine confirms cleared payment and Notion record before contract issue.",
     elapsedSec: 21,
     gateState: "VERIFIED",
@@ -1180,6 +1260,8 @@ export function evaluateKamaviOnboarding(stage: KamaviStage) {
   return {
     ...active,
     totalSeconds: KAMAVI_VERIFIED_METRICS.onboardingSeconds,
+    manualStepsBefore: KAMAVI_VERIFIED_METRICS.manualStepsBefore,
+    manualStepsAfter: KAMAVI_VERIFIED_METRICS.manualStepsAfter,
     esignSeatCostUsd: KAMAVI_VERIFIED_METRICS.esignSeatCostUsd,
     handoffErrorCutPct: KAMAVI_VERIFIED_METRICS.handoffErrorCutPct,
     studioPulseMetrics: ["MRR", "Pipeline Value", "Sprint Capacity", "Tax-Ready Ledger"] as const,
@@ -1197,7 +1279,7 @@ export const MOCX_VERIFIED_METRICS = {
   scope: "50+ Vision 2030 Programs",
   adminReductionRange: "40% to 50%",
   accreditation: "NIGSD ToT",
-  stack: "Make.com, n8n, Slack, Notion, LLM APIs",
+  stack: "n8n, Webhook Bus, Slack, Notion, LLM APIs",
 } as const;
 
 export interface MocxViewState {
@@ -1214,7 +1296,7 @@ export function evaluateMocxOperations(view: MocxView): MocxViewState {
     return {
       view,
       title: "Executive KPI Dashboards",
-      nodes: ["Notion Formulas 2.0", "Make.com Sync", "Program Health", "Leadership Brief"],
+      nodes: ["Notion Formulas 2.0", "n8n Webhook Sync", "Program Health", "Leadership Brief"],
       metricLabel: "Admin Overhead Cut",
       metricValue: "40%-50%",
       detail: "Real-time program health and capacity across 50+ Vision 2030 social enterprises.",
@@ -1224,18 +1306,18 @@ export function evaluateMocxOperations(view: MocxView): MocxViewState {
     return {
       view,
       title: "NIGSD ToT Staff Enablement",
-      nodes: ["Structured SOPs", "Async Video", "Live Clinic", "Self-Sufficient Ops"],
+      nodes: ["NDA-Clean Runbooks", "Async Video", "Live Clinic", "Self-Sufficient Ops"],
       metricLabel: "Accreditation",
       metricValue: "NIGSD ToT",
-      detail: "Recognized training playbooks bringing non-technical staff to independent system operation.",
+      detail: "NIGSD ToT training playbooks and NDA-clean program runbooks handing off independent ops to staff.",
     };
   }
   return {
     view,
     title: "AI Solutions & SLA Hubs",
-    nodes: ["Intake Form", "n8n / Make.com", "Slack Escalation", "LLM Triage API"],
+    nodes: ["Intake Form", "n8n / Webhook Bus", "Slack Escalation", "LLM Triage API"],
     metricLabel: "Scope Expansion",
     metricValue: "50+ Programs",
-    detail: "Oct 2026 expansion to AI Solutions Architect & internal AI R&D lead (Riyadh, remote).",
+    detail: "Oct 2026 expansion to AI Solutions Architect & Internal AI R&D Lead (Riyadh, remote).",
   };
 }

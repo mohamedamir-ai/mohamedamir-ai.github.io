@@ -116,10 +116,13 @@ export function EngineeringSheet({
     () => cupelxReducer("gate", cupelxTrack, cupelxStage),
     [cupelxTrack, cupelxStage],
   );
-  const animatedPayable = useSpringNumber(cupelxState.netPayableUsd, {
-    stiffness: 260,
-    damping: 26,
-  });
+  const animatedPayable = Math.max(
+    0,
+    useSpringNumber(cupelxState.netPayableUsd, {
+      stiffness: 260,
+      damping: 33,
+    }),
+  );
 
   const mansoubSim = useMemo(
     () => runMansoubSimulation(MANSOUB_PRESETS[mansoubPreset]),
@@ -205,31 +208,32 @@ export function EngineeringSheet({
           {meta.sheetSummary}
         </p>
 
-        {/* Bespoke Vector SVG Architecture Schematic */}
-        <PatternSchematicPanel kind={project} />
+        {/* 01 / Problem & Exposure */}
+        <section
+          aria-label="Problem and exposure"
+          className="mt-4 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-3"
+        >
+          <div className="font-mono text-[10.5px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
+            01 / Problem &amp; Exposure
+          </div>
+          <p className="mt-1.5 mb-0 text-[13px] leading-relaxed text-[var(--ink-primary)]">
+            {meta.problemExposure}
+          </p>
+        </section>
 
-        {/* Verified Telemetry & Architectural Specs */}
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          {meta.specs.map((spec) => (
-            <div
-              key={spec.label}
-              className="rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2"
-            >
-              <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
-                {spec.label}
-              </div>
-              <div
-                data-numeric-readout="true"
-                className="mt-0.5 font-mono text-xs font-semibold text-[var(--ink-primary)] tabular-nums"
-              >
-                {spec.value}
-              </div>
-            </div>
-          ))}
+        {/* 02 / Bespoke Vector Topology */}
+        <div className="mt-4">
+          <div className="mb-1.5 font-mono text-[10.5px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
+            02 / Bespoke Vector Topology
+          </div>
+          <PatternSchematicPanel kind={project} />
         </div>
 
-        {/* Project-Specific Deterministic Workbench */}
-        <div className="mt-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
+        {/* 03 / Deterministic Guardrails (Live Workbench) */}
+        <div className="mt-4 mb-1.5 font-mono text-[10.5px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
+          03 / Deterministic Guardrails
+        </div>
+        <div className="rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
           {project === "cupelx" ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -288,8 +292,15 @@ export function EngineeringSheet({
                     className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
                   >
                     <div className="min-w-0">
-                      <div className="font-medium text-[var(--ink-primary)]">{line.label}</div>
-                      <div className="truncate font-mono text-[11px] text-[var(--ink-secondary)]">
+                      <div className="flex items-center gap-1.5">
+                        <span className="shrink-0 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-well)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]">
+                          {line.pageRef}
+                        </span>
+                        <span className="truncate font-medium text-[var(--ink-primary)]">
+                          {line.label}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 truncate font-mono text-[11px] text-[var(--ink-secondary)]">
                         {line.note}
                       </div>
                     </div>
@@ -393,15 +404,15 @@ export function EngineeringSheet({
               </div>
               <div className="grid grid-cols-2 gap-2 font-mono text-xs">
                 <div className="rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2">
-                  <div className="text-[10px] text-[var(--ink-secondary)]">Scope (USD / EGP)</div>
+                  <div className="text-[10px] text-[var(--ink-secondary)]">GCC Scope (USD / SAR)</div>
                   <div data-numeric-readout="true" className="mt-0.5 font-semibold tabular-nums">
                     {hermesSim.qualified
-                      ? `$${hermesSim.scopeUsd.toLocaleString("en-US")} / ${hermesSim.scopeEgp.toLocaleString("en-US")}`
+                      ? `$${hermesSim.scopeUsd.toLocaleString("en-US")} / ${hermesSim.scopeSar.toLocaleString("en-US")} SAR`
                       : "Hold ($0)"}
                   </div>
                 </div>
                 <div className="rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2">
-                  <div className="text-[10px] text-[var(--ink-secondary)]">Channels</div>
+                  <div className="text-[10px] text-[var(--ink-secondary)]">Output</div>
                   <div className="mt-0.5 font-semibold">
                     {hermesSim.qualified ? hermesSim.channels.join(" + ") : "Blocked"}
                   </div>
@@ -530,31 +541,56 @@ export function EngineeringSheet({
 
           {project === "forge" ? (
             <div className="space-y-3">
-              <div className="flex gap-1.5">
-                {(
-                  [
-                    ["verified", "Verified Patch"],
-                    ["breach", "Boundary Breach"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => {
-                      playMechanicalTick(key === "breach" ? "veto" : "seal", soundEnabled);
-                      setForgeScenario(key);
-                    }}
-                    className={`min-h-[32px] rounded-full px-3 font-mono text-[11px] font-medium ${
-                      forgeScenario === key
-                        ? "bg-[var(--control-active-bg)] text-[var(--control-active-ink)]"
-                        : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]"
-                    }`}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex gap-1.5">
+                  {(
+                    [
+                      ["verified", "Verified Patch"],
+                      ["breach", "Boundary Breach"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => {
+                        playMechanicalTick(key === "breach" ? "veto" : "seal", soundEnabled);
+                        setForgeScenario(key);
+                      }}
+                      className={`min-h-[32px] rounded-full px-3 font-mono text-[11px] font-medium ${
+                        forgeScenario === key
+                          ? "bg-[var(--control-active-bg)] text-[var(--control-active-ink)]"
+                          : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <span data-numeric-readout="true" className="font-mono text-[11px] font-semibold text-[var(--ink-primary)] tabular-nums">
+                  {forgeSim.passedCount}/{forgeSim.gateCount} PASS
+                </span>
+              </div>
+              <div className="space-y-1.5">
+                {forgeSim.gates.map((gate) => (
+                  <div
+                    key={gate.id}
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[11px]"
                   >
-                    {label}
-                  </button>
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[var(--ink-primary)]">
+                        {gate.num} {gate.label}
+                      </div>
+                      <div className="truncate text-[10.5px] text-[var(--ink-secondary)]">
+                        {gate.checkCmd}
+                      </div>
+                    </div>
+                    <span className="font-semibold text-[var(--ink-primary)]">
+                      {gate.passed ? "PASS" : "BLOCKED"}
+                    </span>
+                  </div>
                 ))}
               </div>
-              <div className="rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2.5 font-mono text-xs text-[var(--ink-primary)]">
+              <div className="rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-xs text-[var(--ink-primary)]">
                 {forgeSim.verdictCode}: {forgeSim.mainStatus}
               </div>
             </div>
@@ -703,8 +739,8 @@ export function EngineeringSheet({
 
         </div>
 
-        {/* Invariants Footer for all systems */}
-        <div className="mt-4 space-y-1.5">
+        {/* Guardrail Invariants */}
+        <div className="mt-3 space-y-1.5">
           {meta.invariants.map((inv) => (
             <div
               key={inv}
@@ -714,6 +750,37 @@ export function EngineeringSheet({
             </div>
           ))}
         </div>
+
+        {/* 04 / Measured Production Outcome */}
+        <section
+          aria-label="Measured production outcome"
+          className="mt-4 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3.5"
+        >
+          <div className="font-mono text-[10.5px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
+            04 / Measured Production Outcome
+          </div>
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
+            {meta.specs.map((spec) => (
+              <div
+                key={spec.label}
+                className="rounded-[9px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2"
+              >
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
+                  {spec.label}
+                </div>
+                <div
+                  data-numeric-readout="true"
+                  className="mt-0.5 font-mono text-xs font-semibold text-[var(--ink-primary)] tabular-nums"
+                >
+                  {spec.value}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2.5 mb-0 text-[13px] leading-relaxed text-[var(--ink-primary)]">
+            {meta.productionOutcome}
+          </p>
+        </section>
 
         {meta.externalUrl ? (
           <div className="mt-5 flex justify-end">

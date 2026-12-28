@@ -6,6 +6,7 @@ import {
   runMansoubSimulation,
 } from "../lib/instruments";
 import { useSpringArray } from "../lib/motion";
+import { SYSTEM_BY_ID } from "../lib/systemsRegistry";
 
 interface InstrumentMansoubProps {
   soundEnabled: boolean;
@@ -14,6 +15,11 @@ interface InstrumentMansoubProps {
 }
 
 const FISCAL_YEARS = ["FY26", "FY27", "FY28", "FY29", "FY30"] as const;
+const STRESS_PRESETS = [
+  { key: "base", label: "Base", value: 0.0 },
+  { key: "post_imf", label: "Post-IMF", value: 0.5 },
+  { key: "severe", label: "Severe", value: 1.0 },
+] as const;
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
@@ -163,7 +169,7 @@ export function InstrumentMansoub({
             setStress((s) => Math.min(1, Number((s + 0.12).toFixed(2))));
           }
         }}
-        className={`relative flex aspect-[4/3] w-full cursor-ew-resize flex-col justify-between overflow-hidden rounded-[14px] border p-4 select-none touch-pan-y md:aspect-auto md:min-h-[250px] md:flex-1 ${
+        className={`relative flex min-h-[272px] w-full cursor-ew-resize flex-col justify-between overflow-hidden rounded-[14px] border p-4 select-none touch-pan-y md:min-h-[258px] md:flex-1 ${
           isLight
             ? "border-[var(--border-hairline)] bg-[#f1f0ec] text-[#121316]"
             : "border-white/12 bg-[#14171d] text-[#f4f4f6]"
@@ -217,7 +223,7 @@ export function InstrumentMansoub({
 
         <svg
           viewBox={`0 0 ${w} ${h}`}
-          className="mt-1 h-[155px] w-full overflow-visible"
+          className="my-1 h-[146px] w-full overflow-visible sm:h-[155px]"
           aria-hidden="true"
         >
           <defs>
@@ -320,11 +326,39 @@ export function InstrumentMansoub({
         </svg>
 
         <div
-          className={`relative z-10 flex items-center justify-between font-mono text-[11px] ${
+          className={`relative z-10 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] ${
             isLight ? "text-[#4b505a]" : "text-[#a5abb8]"
           }`}
         >
-          <span>Glide horizon</span>
+          <div className="flex items-center gap-1" role="group" aria-label="Fiscal stress presets">
+            {STRESS_PRESETS.map((preset) => {
+              const active = Math.abs(stress - preset.value) < 0.08;
+              return (
+                <button
+                  key={preset.key}
+                  type="button"
+                  data-testid={`mansoub-preset-${preset.key}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    playMechanicalTick("click", soundEnabled);
+                    setStress(preset.value);
+                  }}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  className={`spring-btn min-h-[26px] rounded-full border px-2 font-mono text-[10px] font-medium ${
+                    active
+                      ? isLight
+                        ? "border-[#121316] bg-[#121316] text-[#f8f8f6]"
+                        : "border-[#f4f4f6] bg-[#f4f4f6] text-[#0a0b0d]"
+                      : isLight
+                        ? "border-[#d4d2cb] bg-white/80 text-[#3f444d] hover:border-[#9b9990]"
+                        : "border-white/15 bg-white/5 text-[#cbd1dc] hover:border-white/30"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
           <span
             data-numeric-readout="true"
             className={`tabular-nums ${isLight ? "text-[#121316]" : "text-[#e5e7eb]"}`}
@@ -341,10 +375,10 @@ export function InstrumentMansoub({
             id="title-mansoub"
             className="m-0 text-lg font-semibold tracking-[-0.02em] text-[var(--ink-primary)]"
           >
-            Mansoub
+            {SYSTEM_BY_ID.mansoub.title}
           </h2>
           <p className="mt-1 mb-0 text-sm text-[var(--ink-secondary)]">
-            5.6ms SciPy / HiGHS fiscal optimizer over 782 indexed nodes.
+            {SYSTEM_BY_ID.mansoub.surfaceBlurb}
           </p>
         </div>
 

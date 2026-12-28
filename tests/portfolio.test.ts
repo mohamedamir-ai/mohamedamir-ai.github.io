@@ -22,7 +22,7 @@ import {
   evaluateStudioTimeline,
   runMansoubSimulation,
 } from "../src/lib/instruments";
-import { buildKashidaWordParts } from "../src/lib/kashida";
+import { buildBayanKashidaSvg } from "../src/lib/kashida";
 import {
   estimateMarkdownTokens,
   renderPortfolioMarkdown,
@@ -102,6 +102,16 @@ const PURGED_PATTERNS: readonly { label: string; regex: RegExp }[] = [
   { label: "camctl", regex: /camctl/i },
   { label: "sniperctl", regex: /sniperctl/i },
   { label: "100.114.", regex: /100\.114\./ },
+  { label: "Watchmaker Foley", regex: /watchmaker\s+foley/i },
+  { label: "117,000 EGP", regex: /117,000\s*EGP/i },
+  { label: "117,600 EGP", regex: /117,600\s*EGP/i },
+  { label: "54-regulatory", regex: /54-regulatory/i },
+  { label: "Python Fraction checks", regex: /python fraction checks/i },
+  { label: "MENA Pharma Distributor", regex: /mena pharma distributor/i },
+  { label: "Directory harvesting", regex: /directory harvesting/i },
+  { label: "Make.com", regex: /make\.com/i },
+  { label: "Custom Claude Skills", regex: /custom claude skills/i },
+  { label: "Three small studies", regex: /three small studies/i },
 ];
 
 function walkFiles(dir: string, exts: string[]): string[] {
@@ -136,13 +146,15 @@ describe("Flagship 2026 Deterministic Evaluators", () => {
     expect(severe.exceedsCeiling).toBe(true);
   });
 
-  it("evaluates Hermes GTM ICP & headcount qualification gate", () => {
+  it("evaluates Hermes account intelligence ICP, ERP & GCC USD/SAR scope gate", () => {
     const ok = evaluateHermesPipeline("qualified");
     const low = evaluateHermesPipeline("under_headcount");
     const out = evaluateHermesPipeline("out_of_icp");
     expect(ok.qualified).toBe(true);
-    expect(ok.scopeUsd).toBeGreaterThan(0);
-    expect(ok.scopeEgp).toBeGreaterThan(0);
+    expect(ok.scopeUsd).toBe(1500);
+    expect(ok.scopeSar).toBe(5625);
+    expect(ok.scopeSar / ok.scopeUsd).toBe(3.75);
+    expect(ok.companySample).toBe("GCC Industrial Distribution");
     expect(low.qualified).toBe(false);
     expect(low.verdictCode).toBe("REJECTED_HEADCOUNT_FLOOR");
     expect(out.qualified).toBe(false);
@@ -155,6 +167,8 @@ describe("Flagship 2026 Deterministic Evaluators", () => {
     expect(s0.gateState).toBe("READY");
     expect(s3.gateState).toBe("STAMPED");
     expect(s3.elapsedSec).toBe(30);
+    expect(s3.manualStepsBefore).toBe(14);
+    expect(s3.manualStepsAfter).toBe(1);
     expect(s3.esignSeatCostUsd).toBe(0);
     expect(KAMAVI_VERIFIED_METRICS.handoffErrorCutPct).toBeGreaterThanOrEqual(50);
   });
@@ -187,8 +201,20 @@ describe("Unified 10-System Registry & Archive Evaluators", () => {
   it("verifies Quant, Auto-Forge, Motion Studio, Forensics, and AmirFlow evaluators", () => {
     expect(evaluateQuantMicrostructure("veto", 0.5).vetoActive).toBe(true);
     expect(QUANT_VERIFIED_METRICS.assetProfiles).toBe(51);
-    expect(evaluateForgeGate("breach").quarantined).toBe(true);
+    const breach = evaluateForgeGate("breach");
+    expect(breach.quarantined).toBe(true);
+    expect(breach.gateCount).toBe(5);
+    expect(breach.gates).toHaveLength(5);
+    expect(breach.passedCount).toBe(3);
+    expect(breach.gates.map((g) => g.id)).toEqual([
+      "worktree",
+      "secret_fence",
+      "test_suite",
+      "cross_critic",
+      "twin_gate",
+    ]);
     expect(FORGE_VERIFIED_METRICS.rustLoc).toBe(17275);
+    expect(FORGE_VERIFIED_METRICS.twinGates).toBe(5);
     expect(evaluateStudioTimeline(0.5, "cinema").voiceRulesCount).toBe(STUDIO_VERIFIED_METRICS.voiceRules);
     expect(evaluateForensicsProbe({ mode: "gate", flipSignatureByte: true, injectDsmlLeak: false, starveThinkingBudget: false }).statusCode).toBe(400);
     expect(evaluateAmirFlowStep("gate", 2, "pwd_01").uiaAction).toBe("REFUSED_PASSWORD_FIELD");
@@ -224,14 +250,18 @@ describe("Spring physics, Edge Markdown & WebMCP", () => {
     expect(estimateMarkdownTokens(body)).toBeLessThan(2200);
   });
 
-  it("registers 2 read-only tools via document.modelContext", () => {
-    const registerTool = vi.fn();
-    const fakeDoc = { modelContext: { registerTool } } as unknown as Document;
-    const cleanup = registerPortfolioWebMcpTools(fakeDoc);
-    expect(registerTool).toHaveBeenCalledTimes(2);
-    expect(registerTool.mock.calls[0]?.[0]?.annotations?.readOnlyHint).toBe(true);
+  it("registers 2 read-only tools via navigator.modelContext and document.modelContext", () => {
+    const navRegister = vi.fn();
+    const docRegister = vi.fn();
+    const fakeNav = { modelContext: { registerTool: navRegister } } as unknown as Navigator;
+    const fakeDoc = { modelContext: { registerTool: docRegister } } as unknown as Document;
+    const cleanup = registerPortfolioWebMcpTools(fakeDoc, fakeNav);
+    expect(navRegister).toHaveBeenCalledTimes(2);
+    expect(docRegister).toHaveBeenCalledTimes(2);
+    expect(navRegister.mock.calls[0]?.[0]?.annotations?.readOnlyHint).toBe(true);
     cleanup();
-    expect(registerTool.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+    expect(navRegister.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+    expect(docRegister.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
   });
 });
 
@@ -252,7 +282,6 @@ describe("Content hygiene, public commercial safety, manifests & bundle constrai
       expect(text, `en-dash in ${file}`).not.toContain("\u2013");
       expect(text, `tatweel in ${file}`).not.toContain("\u0640");
       expect(emojiRegex.test(text), `emoji in ${file}`).toBe(false);
-      expect(text, `navigator.modelContext in ${file}`).not.toContain("navigator.modelContext");
 
       for (const pattern of PURGED_PATTERNS) {
         expect(pattern.regex.test(text), `purged term '${pattern.label}' in ${file}`).toBe(false);
@@ -306,12 +335,24 @@ describe("Content hygiene, public commercial safety, manifests & bundle constrai
     expect(totalGz).toBeLessThan(153600);
   });
 
-  it("preserves kashida shaping and watchmaker foley safety", () => {
-    const kashida = buildKashidaWordParts();
-    expect(kashida.word).toBe("بيان");
-    expect(kashida.rightSegment).not.toContain("\u0640");
-    for (const kind of ["switch", "detent", "harmonic", "seal"] as const) {
-      expect(() => playMechanicalTick(kind, true)).not.toThrow();
-    }
+  it("produces a single-contour zero-bump Arabic kashida SVG path with zero tatweel", () => {
+    const g0 = buildBayanKashidaSvg(0);
+    const g50 = buildBayanKashidaSvg(50);
+    const g100 = buildBayanKashidaSvg(100);
+    expect(g0.word).toBe("بيان");
+    expect(g0.pathCount).toBe(1);
+    expect(g0.tatweelCount).toBe(0);
+    expect(g0.pathD).not.toContain("\u0640");
+    expect(g100.pathD).not.toContain("\u0640");
+    expect(g0.yTopSvg).toBe(649);
+    expect(g0.yBottomSvg).toBe(780);
+    expect(g50.stretchUnits).toBeGreaterThan(g0.stretchUnits);
+    expect(g100.stretchUnits).toBeGreaterThan(g50.stretchUnits);
+    expect(g100.flatRightSvg - g100.flatLeftSvg).toBeGreaterThan(
+      g0.flatRightSvg - g0.flatLeftSvg,
+    );
+    const contourSize = fs.statSync(path.join(ROOT, "src/lib/bayanContour.ts")).size;
+    expect(contourSize).toBeLessThan(4096);
+    expect(() => playMechanicalTick("click", true)).not.toThrow();
   });
 });
