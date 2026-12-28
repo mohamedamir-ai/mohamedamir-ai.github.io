@@ -1,6 +1,6 @@
 # Mohamed Amir El-Metwally
 
-> AI Systems, GTM & Forward-Deployed Workflow Architect (GCC / Europe / Global Remote)
+> AI Systems, GTM & Forward-Deployed Workflow Architect (Cairo (UTC+2) · GCC (Dubai / Riyadh) · EU & US Overlap)
 
 Canonical URL: https://mohamedamir-ai.github.io
 Contact: amir@cupelx.com
@@ -9,22 +9,27 @@ LinkedIn: https://www.linkedin.com/in/itsmohamedamir
 
 ## Selected Production Systems (Interactive Bento)
 
-- 01 CupelX (https://cupelx.com): Multimodal trade & pharma compliance engine using Python Fraction (Zero-LLM-Math) reconciliation, bounding-box citations, and Odoo, SAP Business One, and Dynamics 365 exports.
-- 02 Mansoub: Sub-15ms (5.6ms) SciPy / HiGHS MILP optimizer paired with a 14-institution, 54-document, 782-node SQLite FTS5 hybrid retrieval archive (63 bounding-box proofs, 18 fiscal-calendar bridges) exporting 4-page bilingual AR/EN briefs.
-- 03 Hermes GTM Signal Engine: Rust/Tauri + Python multi-node directory harvesting, deterministic ICP and headcount qualification gates, dual-currency commercial scoping, and multi-channel email/LinkedIn sequencing.
-- 04 Kamavi Onboarding & Studio Pulse BI: Google Workspace Add-on, raw RFC-2822 MIME HTML compiler, binary ISO-32000 4-page PDF stamper, Make.com + Stripe + Notion verification state machine (30s onboarding, $0 e-signature seat fees, 50%+ reduction in handoff errors).
-- 05 Arweqah Alreyadah (Saudi Vision 2030 & MoCX Programs, Riyadh, Remote, Dec 2025 - Present): AI Solutions & Workflow Architect; expanded Oct 2026 to internal AI R&D lead across 50+ Vision 2030 social enterprises and national programs (Make.com, n8n, Slack, Notion, LLM APIs).
-- 06 Auto-Forge & Sovereign Agent OS: 17,275 LOC Rust + Python runtime uniting Claude Code, Antigravity, Custom Claude Skills, MCP Servers, Dual-LLM DMZ isolation, Git worktrees, and an 8-Gate deterministic eval harness.
+- 01 CupelX (https://cupelx.com): Pre-wire trade and pharma control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and Odoo, SAP Business One, and NetSuite exports.
+- 02 Mansoub: Sovereign macro-fiscal HiGHS LP/MIP optimizer (5.6ms) grounded in 54 official filings across 14 institutions (782 SQLite FTS5 nodes, 63 bounding-box proofs, 18 fiscal-calendar bridges) exporting 4-page bilingual AR/EN briefs.
+- 03 Hermes Account Intelligence & Qualification Engine: Rust/Tauri + Python multi-signal account scoring, ERP readiness and headcount qualification gates, and exact GCC USD/SAR scoping ($1,500 USD / 5,625 SAR at the 3.75 peg).
+- 04 Kamavi Onboarding & Studio Pulse BI: Google Workspace Add-on, raw RFC-2822 MIME HTML compiler, Stripe + Notion state gate, and binary ISO-32000 4-page PDF stamper (30s provisioning, 14 -> 1 manual steps, -50%+ handoff errors).
+- 05 Arweqah Alreyadah (Saudi Vision 2030 & MoCX Programs, Riyadh, Remote, Dec 2025 - Present): AI Solutions & Workflow Architect; expanded Oct 2026 to AI Solutions Architect & Internal AI R&D Lead across 50+ Vision 2030 social enterprises and national programs (n8n, Webhook Bus, Slack, Notion, LLM APIs, NDA-clean runbooks).
+- 06 Auto-Forge & Sovereign Agent OS: 17,275 LOC Rust + Python runtime uniting Claude Code, MCP servers, isolated Git worktrees, secret fences, dual-family diff critics, and 5 deterministic release gates (Worktree, Secret Fence, Test Suite, Cross-Critic, Twin Gate).
 
 ## Systems & Research Index
 
 - 07 Market Microstructure & Asset-DNA: 7-timeframe Volume-Profile HVN/LVN, OBI, Stoikov microprice, VPIN/Hawkes vetoes, and 51 Behavioral DNA profiles.
-- 08 AmirFlow Bilingual Voice Capsule: Native Rust + Tauri v2 Windows voice capsule (3.5 MB installer, 33 MB RAM, 10 ms forced alignment, 21 ms UIA password-field refusal).
+- 08 AmirFlow Bilingual Voice Capsule: <9 MB Rust/Tauri bilingual Arabic-English voice engine (3.5 MB installer, 33 MB RAM, 10ms alignment, 21ms Win11 UIA password-field refusal).
 - 09 API-Forensics & Multi-Pool Router: 282 probes across 35 fingerprints checking thinking.signature mutations (HTTP 400 expected), DSML leak scans, and max_tokens=5 billing clamps.
-- 10 Motion & Voice-Diff Studio: 60fps frame-locked motion engine with optical-flow dissection, 48kHz procedural foley, HarfBuzz calligraphy, 153 voice rules, and 178 visual rules.
+- 10 Motion & Voice-Diff Studio: Frame-locked 60fps render pipeline with HarfBuzz Arabic shaping, optical-flow dissection, 48kHz procedural foley, and edit-diff voice memory (153 voice rules, 178 visual rules).
+
+## Engineering Primitives
+
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic contour extraction with exact dy/dx == 0 baseline split and one closed SVG path (0 U+0640 tatweel).
+- Agent-Native Markdown & WebMCP: Edge-negotiated Markdown plus read-only navigator.modelContext tools (document.modelContext fallback).
 
 ## Agent Endpoints
 
 - [Structured Markdown Dossier](https://mohamedamir-ai.github.io/index.md): Full brief (< 2,200 tokens).
 - [Extended Technical Context](https://mohamedamir-ai.github.io/llms-full.txt): Specs, invariants, and WebMCP descriptors.
-- [Machine Discovery Manifest](https://mohamedamir-ai.github.io/agents.json): JSON discovery schema and document.modelContext tools.
+- [Machine Discovery Manifest](https://mohamedamir-ai.github.io/agents.json): JSON discovery schema and navigator.modelContext tools.

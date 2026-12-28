@@ -1,12 +1,12 @@
 # Mohamed Amir El-Metwally
 
-> AI Systems, GTM & Forward-Deployed Workflow Architect | GCC (Dubai/Riyadh) · Europe (CET) · Global Remote
+> AI Systems, GTM & Forward-Deployed Workflow Architect | Cairo (UTC+2) · GCC (Dubai / Riyadh) · EU & US Overlap
 > Canonical URL: https://mohamedamir-ai.github.io
 > Direct Contact: amir@cupelx.com | LinkedIn: https://www.linkedin.com/in/itsmohamedamir | GitHub: https://github.com/mohamedamir-ai
 
 ## Engineering Premise
 
-Shipping production AI agent systems, outbound GTM engines, and deterministic operational workflows using Claude Code, Antigravity, Custom Claude Skills, MCP Servers, n8n, Make.com, Python, and TypeScript.
+Shipping financial compliance engines, sovereign optimizers, outbound GTM systems, and executive BI across GCC, Europe, and US teams using Python, TypeScript, Rust, FastAPI, PostgreSQL, n8n, Claude Code, and MCP servers.
 
 ## Verification Pipeline
 
@@ -18,34 +18,34 @@ Shipping production AI agent systems, outbound GTM engines, and deterministic op
 
 ## 01 / CupelX
 
-- Scope: Multimodal trade and pharma compliance engine using Python Fraction (Zero-LLM-Math) reconciliation, bounding-box citations, and Odoo, SAP Business One, and Dynamics 365 exports.
-- Refusal: Holds wire release on lot mismatch or missing receipt proof; zero LLM arithmetic.
+- Scope: Multimodal trade and pharma pre-wire control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and Odoo, SAP Business One, and NetSuite exports.
+- Refusal: Holds wire release on lot mismatch or missing voucher proof; it doesn't let an LLM touch payment arithmetic.
 - Link: https://cupelx.com
 
 ## 02 / Mansoub
 
-- Scope: Sub-15ms (5.6ms) SciPy / HiGHS MILP optimizer + 14-institution, 54-document, 782-node SQLite FTS5 hybrid retrieval archive (63 bounding-box proofs) exporting 4-page bilingual AR/EN briefs.
-- Refusal: Zero LLM arithmetic; 63 bounding-box proofs ground every quantitative claim to source pages.
+- Scope: Sovereign macro-fiscal HiGHS LP/MIP optimizer (5.6ms) grounded in 54 official filings across 14 institutions (782 SQLite FTS5 nodes, 63 bounding-box proofs) exporting 4-page bilingual AR/EN briefs.
+- Refusal: Zero LLM arithmetic; 63 bounding-box proofs tie every published ratio to its official filing page.
 
-## 03 / Hermes GTM Signal Engine
+## 03 / Hermes Account Intelligence & Qualification Engine
 
-- Scope: Rust/Tauri + Python outbound GTM signal engine executing directory harvesting, deterministic ICP and headcount gates, dual-currency scoping, and email/LinkedIn sequencing.
-- Refusal: Non-qualifying accounts fail the deterministic ICP and headcount floor before entering any sequence.
+- Scope: Rust/Tauri + Python account intelligence engine running multi-signal account scoring, ERP readiness and headcount qualification gates, and exact GCC USD/SAR scoping (3.75 peg).
+- Refusal: Accounts missing ERP readiness or the 25-staff floor stop before pricing or brief generation.
 
 ## 04 / Kamavi Onboarding & Studio Pulse
 
-- Scope: Google Workspace Add-on, raw RFC-2822 MIME HTML compiler, binary ISO-32000 4-page PDF stamper, Make.com + Stripe + Notion verification state machine, and Studio Pulse BI cutting handoff errors by over 50%.
+- Scope: Google Workspace Add-on, raw RFC-2822 MIME HTML compiler, Stripe + Notion state gate, and binary ISO-32000 4-page PDF stamper (30s provisioning, 14 -> 1 manual steps, -50%+ handoff errors).
 - Refusal: Unverified Stripe payments or missing Notion records block binary PDF stamping and dispatch.
 
 ## 05 / Arweqah Alreyadah (Vision 2030 & MoCX)
 
-- Scope: AI Solutions & Workflow Architect at Arweqah Alreyadah (Saudi Vision 2030 & MoCX Programs, Riyadh, Remote, Dec 2025 - Present): expanded Oct 2026 to AI Solutions Architect & internal AI R&D lead across 50+ Vision 2030 social enterprises and national programs (Make.com, n8n, Slack, Notion, LLM APIs).
-- Refusal: Structured SOP gates and SLA escalation paths prevent silent task drops across 50+ programs.
+- Scope: AI Solutions & Workflow Architect at Arweqah Alreyadah (Saudi Vision 2030 & MoCX Programs, Riyadh, Remote, Dec 2025 - Present): expanded Oct 2026 to AI Solutions Architect & Internal AI R&D Lead across 50+ Vision 2030 social enterprises and national programs (n8n, Webhook Bus, Slack, Notion, LLM APIs, NDA-clean runbooks).
+- Refusal: Structured SOP gates and SLA escalation paths stop silent task drops across 50+ programs.
 
 ## 06 / Auto-Forge & Agent OS
 
-- Scope: 17,275 LOC Rust + Python runtime uniting Claude Code, Antigravity, Custom Claude Skills, MCP Servers, Dual-LLM DMZ isolation, Git worktrees, and an 8-Gate deterministic harness.
-- Invariant: A recorded statement does not itself authorize execution. Boundary violations quarantine off main.
+- Scope: 17,275 LOC Rust + Python runtime uniting Claude Code, MCP servers, isolated Git worktrees, secret fences, dual-family diff critics, and 5 deterministic release gates (Worktree, Secret Fence, Test Suite, Cross-Critic, Twin Gate).
+- Invariant: A recorded statement doesn't itself authorize execution. Failed gates quarantine off main.
 
 ## 07 / Market Microstructure & Asset-DNA
 
@@ -54,8 +54,8 @@ Shipping production AI agent systems, outbound GTM engines, and deterministic op
 
 ## 08 / AmirFlow Bilingual Voice Capsule
 
-- Scope: Native Rust + Tauri v2 Windows voice capsule (3.5 MB installer, 33 MB RAM, 31/31 Rust tests) pairing 10 ms forced alignment with 21 ms UIA password-field refusal.
-- Refusal: Blocks clipboard or buffer injection whenever Windows 11 UIA reports IsPassword=true.
+- Scope: <9 MB native Rust/Tauri bilingual Arabic-English voice engine (3.5 MB installer, 33 MB RAM, 31/31 Rust tests) with 10ms forced alignment and 21ms Win11 UIA password-field refusal.
+- Refusal: Hardware password-field check blocks buffer injection whenever Windows 11 UIA reports IsPassword=true.
 
 ## 09 / API-Forensics & Multi-Pool Router
 
@@ -64,11 +64,11 @@ Shipping production AI agent systems, outbound GTM engines, and deterministic op
 
 ## 10 / Motion & Voice-Diff Studio
 
-- Scope: 60fps deterministic motion engine with optical-flow dissection, 48kHz foley, HarfBuzz calligraphy, 153 voice rules (66 human diffs), and 178 visual rules (150 audits).
-- Refusal: Rejects ungrounded phrasing and sub-threshold layouts via rules mined from real human diffs.
+- Scope: Frame-locked 60fps render pipeline with HarfBuzz Arabic shaping, optical-flow dissection, 48kHz procedural foley, and edit-diff voice memory (153 voice rules from 66 edit diffs, 178 visual rules across 150 audits).
+- Refusal: Blocks robotic phrasing and clipped Arabic frames using rules mined from real edit diffs.
 
 ## Discovery Endpoints
 
 - Endpoints: https://mohamedamir-ai.github.io/llms.txt | https://mohamedamir-ai.github.io/llms-full.txt | https://mohamedamir-ai.github.io/agents.json | https://mohamedamir-ai.github.io/index.md
-- WebMCP Tools (document.modelContext): get_principal_systems_dossier, simulate_deterministic_audit_gate
+- WebMCP Tools (navigator.modelContext with document.modelContext fallback): get_principal_systems_dossier, simulate_deterministic_audit_gate
 
