@@ -1,8 +1,9 @@
 # Mohamed Amir El-Metwally
 
-> AI Systems, GTM & Forward-Deployed Workflow Architect | Cairo (UTC+2) · GCC (Dubai / Riyadh) · EU & US Overlap
+> AI Systems, GTM & Forward-Deployed Workflow Architect | Cairo, Egypt (UTC+2) | GCC (Dubai / Riyadh) | EU & US Overlap
 > Canonical URL: https://mohamedamir-ai.github.io
 > Direct Contact: amir@cupelx.com | LinkedIn: https://www.linkedin.com/in/itsmohamedamir | GitHub: https://github.com/mohamedamir-ai
+> CupelX Live Proofs: https://cupelx.com/challenge | https://cupelx.com/architecture
 
 ## Engineering Premise
 
@@ -18,9 +19,9 @@ Shipping financial compliance engines, sovereign optimizers, outbound GTM system
 
 ## 01 / CupelX
 
-- Scope: Multimodal trade and pharma pre-wire control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and Odoo, SAP Business One, and NetSuite exports, presented with a 60fps cinema loop and inline pre-wire audit simulator.
+- Scope: Multimodal trade and pharma pre-wire control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and exports for Odoo, SAP Business One, Oracle NetSuite, and QuickBooks Online, presented with a 60fps cinema loop and inline pre-wire audit simulator.
 - Refusal: Holds wire release on lot mismatch or missing voucher proof; it doesn't let an LLM touch payment arithmetic.
-- Link: https://cupelx.com
+- Live: https://cupelx.com | https://cupelx.com/challenge | https://cupelx.com/architecture
 
 ## 02 / Mansoub
 
@@ -44,7 +45,7 @@ Shipping financial compliance engines, sovereign optimizers, outbound GTM system
 
 ## 06 / Auto-Forge & Agent OS
 
-- Scope: 17,275 LOC Rust + Python runtime uniting Claude Code, MCP servers, isolated Git worktrees, secret fences, dual-family diff critics, and 5 deterministic release gates (Worktree, Secret Fence, Test Suite, Cross-Critic, Twin Gate).
+- Scope: 17,275 LOC Rust + Python runtime uniting Claude Code, MCP servers, isolated Git worktrees, secret fences, dual-family diff critics, and 5 deterministic release gates (01 Worktree, 02 Secret Fence, 03 Test Suite, 04 Cross-Critic, 05 Twin Gate).
 - Invariant: A recorded statement doesn't itself authorize execution. Failed gates quarantine off main.
 
 ## 07 / Market Microstructure & Asset-DNA
@@ -69,11 +70,11 @@ Shipping financial compliance engines, sovereign optimizers, outbound GTM system
 
 ## Engineering Primitives
 
-- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour extraction split at dy/dx == 0 and rendered as 1 closed SVG path (0 U+0640 tatweel).
-- Agent-Native Markdown & WebMCP: Edge-negotiated Markdown plus read-only navigator.modelContext tools (document.modelContext fallback).
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour extraction (scripts/extract-bayan-kashida.py) split at dy/dx == 0 and rendered as 1 closed SVG path (0 U+0640 tatweel).
+- Static Agent Mirrors & WebMCP: Static mirrors (/llms.txt, /llms-full.txt, /index.md, /agents.json) plus read-only navigator.modelContext tools (document.modelContext fallback).
 
 ## Discovery Endpoints
 
 - Endpoints: https://mohamedamir-ai.github.io/llms.txt | https://mohamedamir-ai.github.io/llms-full.txt | https://mohamedamir-ai.github.io/agents.json | https://mohamedamir-ai.github.io/index.md
+- Terminal Fetch: curl -fsSL https://mohamedamir-ai.github.io/llms.txt | curl -fsSL https://mohamedamir-ai.github.io/index.md | curl -fsSL https://mohamedamir-ai.github.io/llms-full.txt
 - WebMCP Tools (navigator.modelContext with document.modelContext fallback): get_principal_systems_dossier, simulate_deterministic_audit_gate
-

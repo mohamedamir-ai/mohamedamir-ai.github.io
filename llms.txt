@@ -1,35 +1,45 @@
 # Mohamed Amir El-Metwally
 
-> AI Systems, GTM & Forward-Deployed Workflow Architect (Cairo (UTC+2) · GCC (Dubai / Riyadh) · EU & US Overlap)
+> AI Systems, GTM & Forward-Deployed Workflow Architect | Cairo, Egypt (UTC+2) | GCC (Dubai / Riyadh) | EU & US Overlap
 
 Canonical URL: https://mohamedamir-ai.github.io
 Contact: amir@cupelx.com
 GitHub: https://github.com/mohamedamir-ai
 LinkedIn: https://www.linkedin.com/in/itsmohamedamir
+CupelX Live Audit: https://cupelx.com/challenge
+CupelX Architecture: https://cupelx.com/architecture
 
 ## Selected Production Systems (Interactive Bento)
 
-- 01 CupelX (https://cupelx.com): Pre-wire trade and pharma control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and Odoo, SAP Business One, and NetSuite exports (60fps cinema loop + inline pre-wire audit simulator).
-- 02 Mansoub: Sovereign macro-fiscal HiGHS LP/MIP optimizer (5.6ms) grounded in 54 official filings across 14 institutions (782 SQLite FTS5 nodes, 63 bounding-box proofs, 18 fiscal-calendar bridges) exporting 4-page bilingual AR/EN briefs.
-- 03 Hermes Account Intelligence & Qualification Engine: Rust/Tauri + Python multi-signal account scoring, ERP readiness and headcount qualification gates, and exact GCC USD/SAR scoping ($1,500 USD / 5,625 SAR at the 3.75 peg).
-- 04 Kamavi Onboarding & Studio Pulse BI: Google Workspace Add-on, raw RFC-2822 MIME HTML compiler, Stripe + Notion state gate, and binary ISO-32000 4-page PDF stamper (30s provisioning, 14 -> 1 manual steps, -50%+ handoff errors).
-- 05 Arweqah Alreyadah (Saudi Vision 2030 & MoCX Programs, Riyadh, Remote, Dec 2025 - Present): AI Solutions & Workflow Architect; expanded Oct 2026 to AI Solutions Architect & Internal AI R&D Lead across 50+ Vision 2030 social enterprises and national programs (n8n, Webhook Bus, Slack, Notion, LLM APIs, NDA-clean runbooks).
-- 06 Auto-Forge & Sovereign Agent OS: 17,275 LOC Rust + Python runtime uniting Claude Code, MCP servers, isolated Git worktrees, secret fences, dual-family diff critics, and 5 deterministic release gates (Worktree, Secret Fence, Test Suite, Cross-Critic, Twin Gate).
+- 01 CupelX (https://cupelx.com | https://cupelx.com/challenge | https://cupelx.com/architecture): Multimodal trade and pharma pre-wire control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and exports for Odoo, SAP Business One, Oracle NetSuite, and QuickBooks Online, presented with a 60fps cinema loop and inline pre-wire audit simulator.
+- 02 Mansoub: Sovereign macro-fiscal HiGHS LP/MIP optimizer (5.6ms) grounded in 54 official filings across 14 institutions (782 SQLite FTS5 nodes, 63 bounding-box proofs) exporting 4-page bilingual AR/EN briefs.
+- 03 Hermes Account Intelligence & Qualification Engine: Rust/Tauri + Python account intelligence engine running multi-signal account scoring, ERP readiness and headcount qualification gates, and exact GCC USD/SAR scoping ($1,500 USD / 5,625 SAR at the 3.75 peg).
+- 04 Kamavi Onboarding & Studio Pulse: Google Workspace Add-on, raw RFC-2822 MIME HTML compiler, Stripe + Notion state gate, and binary ISO-32000 4-page PDF stamper (30s provisioning, 14 -> 1 manual steps, -50%+ handoff errors).
+- 05 Arweqah Alreyadah (Vision 2030 & MoCX): AI Solutions & Workflow Architect at Arweqah Alreyadah (Saudi Vision 2030 & MoCX Programs, Riyadh, Remote, Dec 2025 - Present): expanded Oct 2026 to AI Solutions Architect & Internal AI R&D Lead across 50+ Vision 2030 social enterprises and national programs (n8n, Webhook Bus, Slack, Notion, LLM APIs, NDA-clean runbooks).
+- 06 Auto-Forge & Agent OS: 17,275 LOC Rust + Python runtime uniting Claude Code, MCP servers, isolated Git worktrees, secret fences, dual-family diff critics, and 5 deterministic release gates (01 Worktree, 02 Secret Fence, 03 Test Suite, 04 Cross-Critic, 05 Twin Gate).
 
 ## Systems & Research Index
 
-- 07 Market Microstructure & Asset-DNA: 7-timeframe Volume-Profile HVN/LVN, OBI, Stoikov microprice, VPIN/Hawkes vetoes, and 51 Behavioral DNA profiles.
-- 08 AmirFlow Bilingual Voice Capsule: <9 MB Rust/Tauri bilingual Arabic-English voice engine (3.5 MB installer, 33 MB RAM, 10ms alignment, 21ms Win11 UIA password-field refusal).
-- 09 API-Forensics & Multi-Pool Router: 282 probes across 35 fingerprints checking thinking.signature mutations (HTTP 400 expected), DSML leak scans, and max_tokens=5 billing clamps.
-- 10 Motion & Voice-Diff Studio: Frame-locked 60fps render pipeline with HarfBuzz Arabic shaping, optical-flow dissection, 48kHz procedural foley, and edit-diff voice memory (153 voice rules, 178 visual rules).
+- 07 Market Microstructure & Asset-DNA: 7-timeframe Volume-Profile HVN/LVN, OBI, Stoikov microprice, VPIN, Hawkes intensity, 51 Behavioral DNA profiles, 15,000 L2 ticks, and 60/40 purged walk-forward calibration.
+- 08 AmirFlow Bilingual Voice Capsule: <9 MB native Rust/Tauri bilingual Arabic-English voice engine (3.5 MB installer, 33 MB RAM, 31/31 Rust tests) with 10ms forced alignment and 21ms Win11 UIA password-field refusal.
+- 09 API-Forensics & Multi-Pool Router: Cryptographic model authenticity suite running 282 probes across 35 fingerprints: thinking.signature mutation checks, stream leak scans, and max_tokens=5 billing clamps.
+- 10 Motion & Voice-Diff Studio: Frame-locked 60fps render pipeline with HarfBuzz Arabic shaping, optical-flow dissection, 48kHz procedural foley, and edit-diff voice memory (153 voice rules from 66 edit diffs, 178 visual rules across 150 audits).
 
 ## Engineering Primitives
 
-- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic contour extraction with exact dy/dx == 0 baseline split and one closed SVG path (0 U+0640 tatweel).
-- Agent-Native Markdown & WebMCP: Edge-negotiated Markdown plus read-only navigator.modelContext tools (document.modelContext fallback).
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic contour extraction (https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/extract-bayan-kashida.py) with exact dy/dx == 0 baseline split and 1 closed SVG path (0 U+0640 tatweel).
+- Static Agent Mirrors & WebMCP: Static Markdown and JSON endpoints served directly on GitHub Pages plus read-only navigator.modelContext tools (document.modelContext fallback).
+
+## Executable Source Proofs
+
+- Deterministic Solvers: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/instruments.ts
+- Kashida Compiler: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/extract-bayan-kashida.py
+- WebMCP Tool Contracts: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/webmcp.ts
+- Sub-Pixel QA Harness: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/verify_portfolio_qa.py
 
 ## Agent Endpoints
 
 - [Structured Markdown Dossier](https://mohamedamir-ai.github.io/index.md): Full brief (< 2,200 tokens).
 - [Extended Technical Context](https://mohamedamir-ai.github.io/llms-full.txt): Specs, invariants, and WebMCP descriptors.
-- [Machine Discovery Manifest](https://mohamedamir-ai.github.io/agents.json): JSON discovery schema and navigator.modelContext tools.
+- [Machine Discovery Manifest](https://mohamedamir-ai.github.io/agents.json): Static mirror metadata and navigator.modelContext tools.
+- Terminal Fetch: curl -fsSL https://mohamedamir-ai.github.io/llms.txt | curl -fsSL https://mohamedamir-ai.github.io/index.md | curl -fsSL https://mohamedamir-ai.github.io/llms-full.txt

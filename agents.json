@@ -2,22 +2,43 @@
   "schemaVersion": "2026-12-29",
   "name": "Mohamed Amir El-Metwally",
   "role": "AI Systems, GTM & Forward-Deployed Workflow Architect",
-  "location": "Cairo, Egypt (UTC+2)",
-  "regions": ["Cairo (UTC+2)", "GCC (Dubai / Riyadh)", "EU & US Overlap"],
+  "location": "Cairo, Egypt (UTC+2) | GCC (Dubai / Riyadh) | EU & US Overlap",
+  "regions": [
+    "Cairo, Egypt (UTC+2)",
+    "GCC (Dubai / Riyadh)",
+    "EU & US Overlap"
+  ],
   "url": "https://mohamedamir-ai.github.io",
   "contact": "amir@cupelx.com",
-  "contentSignal": "search=yes, ai-input=yes, ai-train=no",
-  "markdownNegotiation": {
-    "acceptHeader": "text/markdown",
-    "queryFallback": "?format=md",
-    "routes": ["/"],
-    "staticMirrors": ["/index.md"]
+  "staticMirrors": {
+    "hosting": "GitHub Pages static files",
+    "llmsTxt": "https://mohamedamir-ai.github.io/llms.txt",
+    "llmsFullTxt": "https://mohamedamir-ai.github.io/llms-full.txt",
+    "indexMd": "https://mohamedamir-ai.github.io/index.md",
+    "agentsJson": "https://mohamedamir-ai.github.io/agents.json",
+    "curlCommands": [
+      "curl -fsSL https://mohamedamir-ai.github.io/llms.txt",
+      "curl -fsSL https://mohamedamir-ai.github.io/index.md",
+      "curl -fsSL https://mohamedamir-ai.github.io/llms-full.txt"
+    ]
   },
-  "supportedErps": ["Odoo", "SAP Business One", "NetSuite"],
+  "supportedErps": [
+    "Odoo",
+    "SAP Business One",
+    "Oracle NetSuite",
+    "QuickBooks Online"
+  ],
+  "autoForgeGates": [
+    "01 Worktree",
+    "02 Secret Fence",
+    "03 Test Suite",
+    "04 Cross-Critic",
+    "05 Twin Gate"
+  ],
   "systemsCount": 10,
   "primitives": [
     "Zero-Bump Single-Contour Arabic Kashida Vector Shaper",
-    "Agent-Native Markdown & WebMCP Surface"
+    "Static Agent Mirrors & WebMCP Surface"
   ],
   "webmcp": {
     "surface": "navigator.modelContext.registerTool",
@@ -40,7 +61,15 @@
     "llmsFullTxt": "https://mohamedamir-ai.github.io/llms-full.txt",
     "indexMd": "https://mohamedamir-ai.github.io/index.md",
     "cupelx": "https://cupelx.com",
+    "cupelxChallenge": "https://cupelx.com/challenge",
+    "cupelxArchitecture": "https://cupelx.com/architecture",
     "github": "https://github.com/mohamedamir-ai",
-    "linkedin": "https://www.linkedin.com/in/itsmohamedamir"
+    "linkedin": "https://www.linkedin.com/in/itsmohamedamir",
+    "sourceProofs": {
+      "instruments": "https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/instruments.ts",
+      "kashidaCompiler": "https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/extract-bayan-kashida.py",
+      "webmcp": "https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/webmcp.ts",
+      "qaHarness": "https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/verify_portfolio_qa.py"
+    }
   }
 }
