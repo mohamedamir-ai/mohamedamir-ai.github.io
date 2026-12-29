@@ -18,7 +18,7 @@ Shipping financial compliance engines, sovereign optimizers, outbound GTM system
 
 ## 01 / CupelX
 
-- Scope: Multimodal trade and pharma pre-wire control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and Odoo, SAP Business One, and NetSuite exports.
+- Scope: Multimodal trade and pharma pre-wire control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and Odoo, SAP Business One, and NetSuite exports, presented with a 60fps cinema loop and inline pre-wire audit simulator.
 - Refusal: Holds wire release on lot mismatch or missing voucher proof; it doesn't let an LLM touch payment arithmetic.
 - Link: https://cupelx.com
 
