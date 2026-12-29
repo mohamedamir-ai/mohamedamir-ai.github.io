@@ -4,7 +4,6 @@
 
 Canonical URL: https://mohamedamir-ai.github.io
 Contact: amir@cupelx.com
-GitHub: https://github.com/mohamedamir-ai
 LinkedIn: https://www.linkedin.com/in/itsmohamedamir
 CupelX Live Audit: https://cupelx.com/challenge
 CupelX Architecture: https://cupelx.com/architecture
@@ -27,15 +26,15 @@ CupelX Architecture: https://cupelx.com/architecture
 
 ## Engineering Primitives
 
-- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic contour extraction (https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/extract-bayan-kashida.py) with exact dy/dx == 0 baseline split and 1 closed SVG path (0 U+0640 tatweel).
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic contour extraction with exact dy/dx == 0 baseline split and 1 closed SVG path (0 U+0640 tatweel).
 - Static Agent Mirrors & WebMCP: Static Markdown and JSON endpoints served directly on GitHub Pages plus read-only navigator.modelContext tools (document.modelContext fallback).
 
-## Executable Source Proofs
+## Live Production & Specification Proofs
 
-- Deterministic Solvers: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/instruments.ts
-- Kashida Compiler: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/extract-bayan-kashida.py
-- WebMCP Tool Contracts: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/webmcp.ts
-- Sub-Pixel QA Harness: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/verify_portfolio_qa.py
+- CupelX Production Platform: https://cupelx.com
+- 30s Zero-Login Pre-Wire Audit Sandbox: https://cupelx.com/challenge
+- Zero-Egress Bilingual Ingestion & SQL Control Spec: https://cupelx.com/architecture
+- Full Machine-Readable Systems Specification: https://mohamedamir-ai.github.io/llms-full.txt
 
 ## Agent Endpoints
 

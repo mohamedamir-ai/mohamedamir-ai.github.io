@@ -5,7 +5,6 @@ Author: Mohamed Amir El-Metwally
 Role: AI Systems, GTM & Forward-Deployed Workflow Architect
 Base: Cairo, Egypt (UTC+2) | GCC (Dubai / Riyadh) | EU & US Overlap
 Email: amir@cupelx.com
-GitHub: https://github.com/mohamedamir-ai
 LinkedIn: https://www.linkedin.com/in/itsmohamedamir
 CupelX Supported ERPs: Odoo, SAP Business One, Oracle NetSuite, and QuickBooks Online
 Auto-Forge 5 Gates: 01 Worktree, 02 Secret Fence, 03 Test Suite, 04 Cross-Critic, 05 Twin Gate
@@ -86,13 +85,15 @@ Shipping financial compliance engines, sovereign optimizers, outbound GTM system
 - Invariant: Frame-locked seeking and HarfBuzz Arabic shaping render cursive contours cleanly with zero broken joins.
 - Invariant: Compounding memory distills 153 voice rules from 66 founder edit diffs and 178 visual rules across 150 audits.
 
-## 3. Engineering Primitives & Executable Source Proofs
+## 3. Engineering Primitives & Production Proofs
 
-- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour table welded across a dy/dx == 0 horizontal baseline rail, rendered as 1 closed SVG path with 0 U+0640 tatweel. Source: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/extract-bayan-kashida.py
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour table welded across a dy/dx == 0 horizontal baseline rail, rendered as 1 closed SVG path with 0 U+0640 tatweel.
 - Static Agent Mirrors & WebMCP: Static files served directly on GitHub Pages (/llms.txt, /index.md, /llms-full.txt, /agents.json) plus read-only tools registered on navigator.modelContext (document.modelContext fallback).
-- Deterministic Solvers: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/instruments.ts
-- WebMCP Tool Contracts: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/webmcp.ts
-- Sub-Pixel QA Harness: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/verify_portfolio_qa.py
+- CupelX Production Platform: https://cupelx.com
+- 30s Zero-Login Pre-Wire Audit Sandbox: https://cupelx.com/challenge
+- Zero-Egress Bilingual Ingestion & SQL Control Spec: https://cupelx.com/architecture
+- Full Machine-Readable Systems Specification: https://mohamedamir-ai.github.io/llms-full.txt
+- IP & Security Boundary: Production client, ERP, and trading repositories run privately under client NDA and single-tenant security boundaries; live architecture walkthroughs are available on request.
 
 ## 4. Terminal Fetch & WebMCP Read-Only Tools
 

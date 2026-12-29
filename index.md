@@ -2,7 +2,7 @@
 
 > AI Systems, GTM & Forward-Deployed Workflow Architect | Cairo, Egypt (UTC+2) | GCC (Dubai / Riyadh) | EU & US Overlap
 > Canonical URL: https://mohamedamir-ai.github.io
-> Direct Contact: amir@cupelx.com | LinkedIn: https://www.linkedin.com/in/itsmohamedamir | GitHub: https://github.com/mohamedamir-ai
+> Direct Contact: amir@cupelx.com | LinkedIn: https://www.linkedin.com/in/itsmohamedamir
 > CupelX Live Proofs: https://cupelx.com/challenge | https://cupelx.com/architecture
 
 ## Engineering Premise
@@ -70,7 +70,7 @@ Shipping financial compliance engines, sovereign optimizers, outbound GTM system
 
 ## Engineering Primitives
 
-- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour extraction (scripts/extract-bayan-kashida.py) split at dy/dx == 0 and rendered as 1 closed SVG path (0 U+0640 tatweel).
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour extraction split at dy/dx == 0 and rendered as 1 closed SVG path (0 U+0640 tatweel).
 - Static Agent Mirrors & WebMCP: Static mirrors (/llms.txt, /llms-full.txt, /index.md, /agents.json) plus read-only navigator.modelContext tools (document.modelContext fallback).
 
 ## Discovery Endpoints
