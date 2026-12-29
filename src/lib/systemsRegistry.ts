@@ -1,5 +1,6 @@
 import {
   AMIRFLOW_METRICS,
+  FORGE_GATE_SUMMARY,
   FORGE_VERIFIED_METRICS,
   HERMES_VERIFIED_METRICS,
   KAMAVI_VERIFIED_METRICS,
@@ -8,7 +9,11 @@ import {
   QUANT_VERIFIED_METRICS,
   STUDIO_VERIFIED_METRICS,
 } from "./instruments";
-import { PRINCIPAL_PROFILE } from "./siteConfig";
+import {
+  ENGINE_BAY_PROOFS,
+  PRINCIPAL_PROFILE,
+  SUPPORTED_ERPS_PROSE,
+} from "./siteConfig";
 
 export type SystemId =
   | "cupelx"
@@ -55,6 +60,9 @@ export interface SystemEntry {
   markdownLine: string;
   externalLabel?: string;
   externalUrl?: string;
+  secondaryLinks?: readonly { label: string; url: string }[];
+  sourceProofLabel?: string;
+  sourceProofUrl?: string;
   schemaCategory: string;
   operatingSystem: string;
 }
@@ -71,11 +79,11 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
       "Page-cited PDF extraction, code-verified ERP landed-cost math, and 20-second Finance approval gates.",
     sheetTitle: "CupelX Pre-Wire Trade & Pharma Control Engine",
     sheetSummary:
-      "End-to-end multimodal trade, customs, and pharma pre-wire compliance engine pairing page-cited PDF extraction with exact rational landed-cost math and 20-second Finance approval gates across Odoo, SAP Business One, and NetSuite.",
+      `End-to-end multimodal trade, customs, and pharma pre-wire compliance engine pairing page-cited PDF extraction with exact rational landed-cost math and 20-second Finance approval gates across ${SUPPORTED_ERPS_PROSE}.`,
     problemExposure:
       "Importers and pharma buyers wire five- and six-figure invoices before reconciling EIR gate-out dates, pass-through receipts, or Certificate of Analysis lot codes. A single OCR homoglyph (2604B1 read as 260481) or silent 8% markup slips straight into accounts payable and won't surface until quarterly close.",
     productionOutcome:
-      "Freight audit #MAEU992810 cuts $902.00 ($340.00 detention + $562.00 unbacked markup) down to a $7,548.00 net wire, while #INV-2604 holds a full $48,000.00 batch pending lab verification. Every discrepancy links to its source page box and exports clean landed-cost entries to Odoo, SAP B1, or NetSuite.",
+      `Freight audit #MAEU992810 cuts $902.00 ($340.00 detention + $562.00 unbacked markup) down to a $7,548.00 net wire, while #INV-2604 holds a full $48,000.00 batch pending lab verification. Every discrepancy links to its source page box and exports clean landed-cost entries to ${SUPPORTED_ERPS_PROSE}.`,
     schematic: {
       title: "CupelX Partition: Page-Cited PDF -> Exact Rational Math -> Approval Gate -> ERP",
       nodes: [
@@ -92,16 +100,22 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
       { label: "Freight Hold", value: "-$902.00 -> $7,548.00 net" },
       { label: "Pharma Hold", value: "$48,000.00 / 2,400 vials" },
       { label: "Approval Gate", value: "20s Finance sign-off" },
-      { label: "Target ERPs", value: "Odoo, SAP B1, NetSuite" },
+      { label: "Target ERPs", value: SUPPORTED_ERPS_PROSE },
     ],
     invariants: [
       "Exact rational arithmetic eliminates floating-point drift and LLM math errors on landed-cost splits.",
-      "Every flagged deduction carries source page citations before Odoo, SAP B1, or NetSuite draft export.",
+      `Every flagged deduction carries source page citations before draft export to ${SUPPORTED_ERPS_PROSE}.`,
     ],
     markdownLine:
-      "Multimodal trade and pharma pre-wire control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and Odoo, SAP Business One, and NetSuite exports, presented with a 60fps cinema loop and inline pre-wire audit simulator.",
+      `Multimodal trade and pharma pre-wire control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and exports for ${SUPPORTED_ERPS_PROSE}, presented with a 60fps cinema loop and inline pre-wire audit simulator.`,
     externalLabel: "Open cupelx.com",
     externalUrl: PRINCIPAL_PROFILE.cupelxUrl,
+    secondaryLinks: [
+      { label: "30s Live Audit", url: PRINCIPAL_PROFILE.cupelxChallengeUrl },
+      { label: "Architecture", url: PRINCIPAL_PROFILE.cupelxArchitectureUrl },
+    ],
+    sourceProofLabel: "src/lib/instruments.ts",
+    sourceProofUrl: ENGINE_BAY_PROOFS.instruments,
     schemaCategory: "BusinessApplication",
     operatingSystem: "Web",
   },
@@ -145,6 +159,8 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
     ],
     markdownLine:
       "Sovereign macro-fiscal HiGHS LP/MIP optimizer (5.6ms) grounded in 54 official filings across 14 institutions (782 SQLite FTS5 nodes, 63 bounding-box proofs) exporting 4-page bilingual AR/EN briefs.",
+    sourceProofLabel: "src/lib/instruments.ts",
+    sourceProofUrl: ENGINE_BAY_PROOFS.instruments,
     schemaCategory: "FinanceApplication",
     operatingSystem: "Web",
   },
@@ -188,6 +204,8 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
     ],
     markdownLine:
       "Rust/Tauri + Python account intelligence engine running multi-signal account scoring, ERP readiness and headcount qualification gates, and exact GCC USD/SAR scoping ($1,500 USD / 5,625 SAR at the 3.75 peg).",
+    sourceProofLabel: "src/lib/instruments.ts",
+    sourceProofUrl: ENGINE_BAY_PROOFS.instruments,
     schemaCategory: "BusinessApplication",
     operatingSystem: "Linux, Windows",
   },
@@ -231,6 +249,8 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
     ],
     markdownLine:
       "Google Workspace Add-on, raw RFC-2822 MIME HTML compiler, Stripe + Notion state gate, and binary ISO-32000 4-page PDF stamper (30s provisioning, 14 -> 1 manual steps, -50%+ handoff errors).",
+    sourceProofLabel: "src/lib/instruments.ts",
+    sourceProofUrl: ENGINE_BAY_PROOFS.instruments,
     schemaCategory: "BusinessApplication",
     operatingSystem: "Web",
   },
@@ -274,6 +294,8 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
     ],
     markdownLine:
       "AI Solutions & Workflow Architect at Arweqah Alreyadah (Saudi Vision 2030 & MoCX Programs, Riyadh, Remote, Dec 2025 - Present): expanded Oct 2026 to AI Solutions Architect & Internal AI R&D Lead across 50+ Vision 2030 social enterprises and national programs (n8n, Webhook Bus, Slack, Notion, LLM APIs, NDA-clean runbooks).",
+    sourceProofLabel: "src/lib/instruments.ts",
+    sourceProofUrl: ENGINE_BAY_PROOFS.instruments,
     schemaCategory: "BusinessApplication",
     operatingSystem: "Web",
   },
@@ -288,11 +310,11 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
       "17,275 LOC Rust/Python agent runtime sealed by 5 deterministic release gates.",
     sheetTitle: "Auto-Forge & Sovereign Agent OS",
     sheetSummary:
-      "Production agent orchestration runtime uniting 17,275 LOC of Rust and Python with Claude Code, MCP servers, isolated Git worktrees, secret fences, dual-family diff critics, and a 5-gate verification harness.",
+      `Production agent orchestration runtime uniting 17,275 LOC of Rust and Python with Claude Code, MCP servers, isolated Git worktrees, secret fences, dual-family diff critics, and a 5-gate verification harness (${FORGE_GATE_SUMMARY}).`,
     problemExposure:
       "Autonomous coding agents break production when they edit main directly, leak environment keys into diffs, or rely on the same model family to grade its own math and security changes.",
     productionOutcome:
-      "Forces every patch through 5 explicit gates (Worktree, Secret Fence, Test Suite, Cross-Critic, Twin Gate). Breaches quarantine off main automatically, keeping production deployments reproducible and clean.",
+      `Forces every patch through 5 explicit gates (${FORGE_GATE_SUMMARY}). Breaches quarantine off main automatically, keeping production deployments reproducible and clean.`,
     schematic: {
       title: "Forge Partition: Worktree -> Secret & Test -> Cross-Critic -> Twin Gate -> main",
       nodes: [
@@ -316,7 +338,9 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
       "Unverified patches stay quarantined in detached worktrees and never touch main without all 5 gates passing.",
     ],
     markdownLine:
-      "17,275 LOC Rust + Python runtime uniting Claude Code, MCP servers, isolated Git worktrees, secret fences, dual-family diff critics, and 5 deterministic release gates (Worktree, Secret Fence, Test Suite, Cross-Critic, Twin Gate).",
+      `17,275 LOC Rust + Python runtime uniting Claude Code, MCP servers, isolated Git worktrees, secret fences, dual-family diff critics, and 5 deterministic release gates (${FORGE_GATE_SUMMARY}).`,
+    sourceProofLabel: "scripts/verify_portfolio_qa.py",
+    sourceProofUrl: ENGINE_BAY_PROOFS.qaHarness,
     schemaCategory: "DeveloperApplication",
     operatingSystem: "Linux, Windows",
   },
@@ -361,6 +385,8 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
     ],
     markdownLine:
       "7-timeframe Volume-Profile HVN/LVN, OBI, Stoikov microprice, VPIN, Hawkes intensity, 51 Behavioral DNA profiles, 15,000 L2 ticks, and 60/40 purged walk-forward calibration.",
+    sourceProofLabel: "src/lib/instruments.ts",
+    sourceProofUrl: ENGINE_BAY_PROOFS.instruments,
     schemaCategory: "FinanceApplication",
     operatingSystem: "Linux",
   },
@@ -405,6 +431,8 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
     ],
     markdownLine:
       "<9 MB native Rust/Tauri bilingual Arabic-English voice engine (3.5 MB installer, 33 MB RAM, 31/31 Rust tests) with 10ms forced alignment and 21ms Win11 UIA password-field refusal.",
+    sourceProofLabel: "src/lib/instruments.ts",
+    sourceProofUrl: ENGINE_BAY_PROOFS.instruments,
     schemaCategory: "UtilitiesApplication",
     operatingSystem: "Windows 11",
   },
@@ -449,6 +477,8 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
     ],
     markdownLine:
       "Cryptographic model authenticity suite running 282 probes across 35 fingerprints: thinking.signature mutation checks, stream leak scans, and max_tokens=5 billing clamps.",
+    sourceProofLabel: "src/lib/instruments.ts",
+    sourceProofUrl: ENGINE_BAY_PROOFS.instruments,
     schemaCategory: "SecurityApplication",
     operatingSystem: "Linux",
   },
@@ -493,6 +523,8 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
     ],
     markdownLine:
       "Frame-locked 60fps render pipeline with HarfBuzz Arabic shaping, optical-flow dissection, 48kHz procedural foley, and edit-diff voice memory (153 voice rules from 66 edit diffs, 178 visual rules across 150 audits).",
+    sourceProofLabel: "scripts/extract-bayan-kashida.py",
+    sourceProofUrl: ENGINE_BAY_PROOFS.kashidaCompiler,
     schemaCategory: "MultimediaApplication",
     operatingSystem: "Linux",
   },

@@ -969,6 +969,9 @@ export const FORGE_VERIFIED_METRICS = {
   governanceInvariant: "A recorded statement does not itself authorize execution.",
 } as const;
 
+export const FORGE_GATE_SUMMARY =
+  "01 Worktree, 02 Secret Fence, 03 Test Suite, 04 Cross-Critic, 05 Twin Gate";
+
 export type ForgeGateId =
   | "worktree"
   | "secret_fence"

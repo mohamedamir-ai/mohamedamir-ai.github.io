@@ -1,4 +1,4 @@
-import { PRINCIPAL_PROFILE, SITE_URL } from "./siteConfig";
+import { PRINCIPAL_PROFILE, SITE_URL, SUPPORTED_ERPS } from "./siteConfig";
 import { SYSTEMS_REGISTRY } from "./systemsRegistry";
 
 export function buildSchemaGraph(siteUrl: string = SITE_URL) {
@@ -6,8 +6,10 @@ export function buildSchemaGraph(siteUrl: string = SITE_URL) {
   const softwareNodes = SYSTEMS_REGISTRY.map((sys) => ({
     "@type": "SoftwareApplication",
     name: sys.sheetTitle,
+    description: sys.sheetSummary,
     applicationCategory: sys.schemaCategory,
     operatingSystem: sys.operatingSystem,
+    ...(sys.id === "cupelx" ? { featureList: [...SUPPORTED_ERPS] } : {}),
     ...(sys.externalUrl ? { url: sys.externalUrl } : {}),
     creator: { "@id": `${base}/#person` },
   }));
@@ -20,6 +22,10 @@ export function buildSchemaGraph(siteUrl: string = SITE_URL) {
         "@id": `${base}/#person`,
         name: PRINCIPAL_PROFILE.name,
         jobTitle: PRINCIPAL_PROFILE.role,
+        homeLocation: {
+          "@type": "Place",
+          name: PRINCIPAL_PROFILE.location,
+        },
         email: `mailto:${PRINCIPAL_PROFILE.email}`,
         url: base,
         image: `${base}/images/founder-portrait.webp`,

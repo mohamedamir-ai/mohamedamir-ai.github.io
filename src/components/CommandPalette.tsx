@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { playMechanicalTick } from "../lib/audioFoley";
 import { PRINCIPAL_PROFILE } from "../lib/siteConfig";
 import { BENTO_SYSTEMS, SYSTEMS_REGISTRY } from "../lib/systemsRegistry";
@@ -16,12 +16,13 @@ export interface PaletteAction {
 
 interface CommandPaletteProps {
   open: boolean;
+  openerRef?: RefObject<HTMLElement | null>;
   theme: "light" | "dark";
   viewMode: "human" | "markdown";
   soundEnabled: boolean;
   onClose: () => void;
   onJumpSection: (id: string) => void;
-  onOpenSheet: (project: SheetProjectId) => void;
+  onOpenSheet: (project: SheetProjectId, triggerEl?: HTMLElement | null) => void;
   onToggleTheme: () => void;
   onToggleViewMode: () => void;
   onToggleSound: () => void;
@@ -30,6 +31,7 @@ interface CommandPaletteProps {
 
 export function CommandPalette({
   open,
+  openerRef,
   theme,
   viewMode,
   soundEnabled,
@@ -44,6 +46,12 @@ export function CommandPalette({
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const capturedOpenerRef = useRef<HTMLElement | null>(null);
+  const prevOpenRef = useRef(false);
+  const skipRestoreRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const actions = useMemo<PaletteAction[]>(() => {
     const bentoJumpActions: PaletteAction[] = BENTO_SYSTEMS.map((sys) => ({
@@ -59,7 +67,7 @@ export function CommandPalette({
       group: "Field Notes",
       label: `Open ${sys.num} ${sys.shortTitle} Field Notes`,
       hint: "Sheet",
-      run: () => onOpenSheet(sys.id),
+      run: () => onOpenSheet(sys.id, capturedOpenerRef.current),
     }));
 
     return [
@@ -115,6 +123,22 @@ export function CommandPalette({
         run: () => onToggleSound(),
       },
       {
+        id: "open-cupelx-challenge",
+        group: "External",
+        label: "30s Live Audit (cupelx.com/challenge)",
+        hint: "External",
+        external: true,
+        run: () => window.open(PRINCIPAL_PROFILE.cupelxChallengeUrl, "_blank", "noopener,noreferrer"),
+      },
+      {
+        id: "open-cupelx-arch",
+        group: "External",
+        label: "CupelX Architecture (cupelx.com/architecture)",
+        hint: "External",
+        external: true,
+        run: () => window.open(PRINCIPAL_PROFILE.cupelxArchitectureUrl, "_blank", "noopener,noreferrer"),
+      },
+      {
         id: "open-cupelx",
         group: "External",
         label: "Open CupelX (cupelx.com)",
@@ -163,15 +187,60 @@ export function CommandPalette({
   }, [actions, query]);
 
   useEffect(() => {
-    if (!open) return;
+    const wasOpen = prevOpenRef.current;
+    prevOpenRef.current = open;
+
+    if (!open) {
+      if (wasOpen) {
+        const shouldRestore = !skipRestoreRef.current;
+        skipRestoreRef.current = false;
+        const target = capturedOpenerRef.current;
+        capturedOpenerRef.current = null;
+        if (shouldRestore && target && target.isConnected) {
+          const inertAncestor = target.closest("[inert]");
+          if (inertAncestor) {
+            inertAncestor.removeAttribute("inert");
+          }
+          try {
+            target.focus({ preventScroll: true });
+          } catch {
+            // Ignore focus restoration errors.
+          }
+        }
+      }
+      return;
+    }
+
+    skipRestoreRef.current = false;
+    capturedOpenerRef.current =
+      openerRef?.current ?? (document.activeElement as HTMLElement | null);
     setQuery("");
     setActiveIndex(0);
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 10);
+    const timer = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 0);
+
     const handleGlobalKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key === "Tab" && panelRef.current) {
+        const focusables = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(
+            'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => !el.hasAttribute("disabled"));
+        if (focusables.length === 0) return;
+        const first = focusables[0]!;
+        const last = focusables[focusables.length - 1]!;
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", handleGlobalKey, true);
@@ -179,13 +248,18 @@ export function CommandPalette({
       window.clearTimeout(timer);
       window.removeEventListener("keydown", handleGlobalKey, true);
     };
-  }, [open, onClose]);
+  }, [open, openerRef]);
 
   if (!open) return null;
+
+  const activeItem = filtered[activeIndex];
 
   const execute = (action: PaletteAction | undefined) => {
     if (!action) return;
     playMechanicalTick("snap", soundEnabled);
+    if (action.id.startsWith("sheet-")) {
+      skipRestoreRef.current = true;
+    }
     action.run();
     onClose();
   };
@@ -201,7 +275,10 @@ export function CommandPalette({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-[520px] rounded-[16px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 shadow-2xl">
+      <div
+        ref={panelRef}
+        className="w-full max-w-[520px] rounded-[16px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 shadow-2xl"
+      >
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-[var(--border-hairline)] pb-2.5">
           <input
             ref={inputRef}
@@ -229,6 +306,7 @@ export function CommandPalette({
             }}
             placeholder="Jump to work, open field notes, or toggle theme..."
             aria-label="Filter command palette actions"
+            aria-activedescendant={activeItem ? `palette-option-${activeItem.id}` : undefined}
             className="w-full rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]"
           />
           <button
@@ -251,6 +329,7 @@ export function CommandPalette({
               return (
                 <button
                   key={item.id}
+                  id={`palette-option-${item.id}`}
                   type="button"
                   role="option"
                   aria-selected={selected}

@@ -27,7 +27,12 @@ import {
   type QuantRegime,
   type StudioMode,
 } from "./instruments";
-import { PRINCIPAL_PROFILE, SITE_URL, SUPPORTED_ERPS } from "./siteConfig";
+import {
+  ENGINE_BAY_PROOFS,
+  PRINCIPAL_PROFILE,
+  SITE_URL,
+  SUPPORTED_ERPS,
+} from "./siteConfig";
 import { BENTO_SYSTEMS, INDEX_SYSTEMS, SYSTEMS_REGISTRY } from "./systemsRegistry";
 
 export const PORTFOLIO_WEBMCP_TOOL_NAMES = [
@@ -72,7 +77,11 @@ export function executeGetPrincipalSystemsDossier() {
     summary: sys.sheetSummary,
     specs: sys.specs,
     url: sys.externalUrl ?? null,
-    supportedErps: sys.id === "cupelx" ? SUPPORTED_ERPS : undefined,
+    supportedErps: sys.id === "cupelx" ? [...SUPPORTED_ERPS] : undefined,
+    gates:
+      sys.id === "forge"
+        ? evaluateForgeGate("verified").gates.map((g) => `${g.num} ${g.label}`)
+        : undefined,
     metrics:
       sys.id === "mansoub"
         ? MANSOUB_VERIFIED_METRICS
@@ -102,6 +111,9 @@ export function executeGetPrincipalSystemsDossier() {
       siteUrl: SITE_URL,
       github: PRINCIPAL_PROFILE.github,
       linkedin: PRINCIPAL_PROFILE.linkedin,
+      cupelxChallengeUrl: PRINCIPAL_PROFILE.cupelxChallengeUrl,
+      cupelxArchitectureUrl: PRINCIPAL_PROFILE.cupelxArchitectureUrl,
+      sourceProofs: ENGINE_BAY_PROOFS,
     },
     systems,
     flagshipSystems: BENTO_SYSTEMS.map((s) => ({
@@ -219,6 +231,9 @@ export function executeSimulateDeterministicAuditGate(input: Record<string, unkn
     netPayableUsd: res.netPayableUsd,
     heldOrCutUsd: res.heldOrCutUsd,
     glSplit: res.glSplit,
+    supportedErps: [...SUPPORTED_ERPS],
+    location: PRINCIPAL_PROFILE.location,
+    liveAuditUrl: PRINCIPAL_PROFILE.cupelxChallengeUrl,
   };
 }
 
@@ -239,7 +254,7 @@ export function buildPortfolioWebMcpTools(): readonly WebMcpToolDefinition[] {
     {
       name: "simulate_deterministic_audit_gate",
       description:
-        "Run deterministic evaluators for CupelX, Mansoub DEC-03, Market Microstructure, Auto-Forge, Motion Studio, or API-Forensics.",
+        "Run deterministic evaluators for CupelX, Mansoub, Hermes, Kamavi, MoCX, Auto-Forge, Quant, Studio, or API-Forensics.",
       inputSchema: {
         type: "object",
         properties: {

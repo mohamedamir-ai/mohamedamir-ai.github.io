@@ -73,6 +73,7 @@ async function emitStaticMarkdownAndSchema() {
   try {
     const mdMod = await viteServer.ssrLoadModule("/src/lib/markdownMirrors.ts");
     const schemaMod = await viteServer.ssrLoadModule("/src/lib/schemaGraph.ts");
+    const siteCfgMod = await viteServer.ssrLoadModule("/src/lib/siteConfig.ts");
 
     const md = mdMod.renderPortfolioMarkdown(SITE_URL);
     if (typeof md !== "string" || md.trim().length === 0) {
@@ -82,7 +83,31 @@ async function emitStaticMarkdownAndSchema() {
     if (tokens >= 2200) {
       throw new Error(`Markdown mirror exceeded 2200-token budget (${tokens} tokens).`);
     }
-    fs.writeFileSync(path.join(DIST_DIR, "index.md"), `${md}\n`, "utf8");
+
+    const llmsTxt = mdMod.renderLlmsTxt(SITE_URL);
+    const llmsFullTxt = mdMod.renderLlmsFullTxt(SITE_URL);
+    const agentsJson = mdMod.renderAgentsJson(SITE_URL);
+
+    // Ensure tracked public/ templates cannot drift from single-source renderers.
+    const publicDir = path.resolve(process.cwd(), "public");
+    const templateChecks = [
+      ["llms.txt", mdMod.renderLlmsTxt("__SITE_URL__")],
+      ["llms-full.txt", mdMod.renderLlmsFullTxt("__SITE_URL__")],
+      ["agents.json", mdMod.renderAgentsJson("__SITE_URL__")],
+    ];
+    for (const [rel, expected] of templateChecks) {
+      const actual = fs.readFileSync(path.join(publicDir, rel), "utf8");
+      if (actual !== expected) {
+        throw new Error(
+          `public/${rel} is out of sync with src/lib/markdownMirrors.ts. Regenerate public/${rel} before building.`,
+        );
+      }
+    }
+
+    fs.writeFileSync(path.join(DIST_DIR, "index.md"), md, "utf8");
+    fs.writeFileSync(path.join(DIST_DIR, "llms.txt"), llmsTxt, "utf8");
+    fs.writeFileSync(path.join(DIST_DIR, "llms-full.txt"), llmsFullTxt, "utf8");
+    fs.writeFileSync(path.join(DIST_DIR, "agents.json"), agentsJson, "utf8");
 
     const htmlPath = path.join(DIST_DIR, "index.html");
     const rawHtml = fs.readFileSync(htmlPath, "utf8");
@@ -90,7 +115,11 @@ async function emitStaticMarkdownAndSchema() {
     const updatedHtml = rawHtml.replace("__JSON_LD_GRAPH__", schemaJson);
     fs.writeFileSync(htmlPath, updatedHtml, "utf8");
 
-    return tokens;
+    return {
+      tokens,
+      canonicalLocation: siteCfgMod.CANONICAL_LOCATION,
+      supportedErps: siteCfgMod.SUPPORTED_ERPS,
+    };
   } finally {
     await viteServer.close();
   }
@@ -137,7 +166,8 @@ if (!fs.existsSync(path.join(DIST_DIR, ".nojekyll"))) {
   throw new Error("Missing .nojekyll in dist/ for GitHub Pages");
 }
 replaceSiteUrlPlaceholders();
-const mdTokens = await emitStaticMarkdownAndSchema();
+const { tokens: mdTokens, canonicalLocation, supportedErps } =
+  await emitStaticMarkdownAndSchema();
 
 for (const checkRel of ["index.html", "agents.json", "llms.txt", "llms-full.txt", "index.md", "sitemap.xml"]) {
   const txt = fs.readFileSync(path.join(DIST_DIR, checkRel), "utf8").toLowerCase();
@@ -161,9 +191,36 @@ for (const checkRel of ["index.html", "agents.json", "llms.txt", "llms-full.txt"
     "custom claude skills",
     "three small studies",
     "wispr",
+    "dynamics 365",
+    "business central",
+    "8-gate",
+    "8 gate",
+    "accept: text/markdown",
+    "markdownnegotiation",
+    "edge-negotiated",
+    "edge markdown",
   ]) {
     if (txt.includes(banned)) {
       throw new Error(`Forbidden string '${banned}' leaked in dist/${checkRel}`);
+    }
+  }
+}
+
+for (const parityRel of ["llms.txt", "llms-full.txt", "index.md", "agents.json", "index.html"]) {
+  const raw = fs.readFileSync(path.join(DIST_DIR, parityRel), "utf8");
+  if (!raw.includes(canonicalLocation)) {
+    throw new Error(`dist/${parityRel} missing canonical location '${canonicalLocation}'`);
+  }
+  for (const erp of supportedErps) {
+    if (!raw.includes(erp)) {
+      throw new Error(`dist/${parityRel} missing canonical ERP '${erp}'`);
+    }
+  }
+  if (parityRel !== "index.html") {
+    for (const marker of ["01 Worktree", "05 Twin Gate", "curl -fsSL"]) {
+      if (!raw.includes(marker)) {
+        throw new Error(`dist/${parityRel} missing parity marker '${marker}'`);
+      }
     }
   }
 }

@@ -1,9 +1,17 @@
+import { FORGE_GATE_SUMMARY, evaluateForgeGate } from "./instruments";
 import {
   CONDUCTOR_PIPELINE,
+  ENGINE_BAY_PROOFS,
   PRINCIPAL_PROFILE,
   SITE_URL,
+  SUPPORTED_ERPS,
+  SUPPORTED_ERPS_PROSE,
 } from "./siteConfig";
-import { SYSTEMS_REGISTRY } from "./systemsRegistry";
+import {
+  BENTO_SYSTEMS,
+  INDEX_SYSTEMS,
+  SYSTEMS_REGISTRY,
+} from "./systemsRegistry";
 
 export function normalizeMarkdownRoute(pathname: string): "/" | null {
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
@@ -84,18 +92,21 @@ export function renderPortfolioMarkdown(siteUrl: string = SITE_URL): string {
   ).join("\n");
 
   const systemSections = SYSTEMS_REGISTRY.map((sys) => {
-    const linkPart = sys.externalUrl ? `\n- Link: ${sys.externalUrl}` : "";
+    const extraLinks = sys.externalUrl
+      ? `\n- Live: ${sys.externalUrl} | ${PRINCIPAL_PROFILE.cupelxChallengeUrl} | ${PRINCIPAL_PROFILE.cupelxArchitectureUrl}`
+      : "";
     return `## ${sys.num} / ${sys.title}
 
 - Scope: ${sys.markdownLine}
-- ${sys.schematic.boundary}${linkPart}`;
+- ${sys.schematic.boundary}${extraLinks}`;
   }).join("\n\n");
 
   return `# ${PRINCIPAL_PROFILE.name}
 
-> ${PRINCIPAL_PROFILE.role} | ${PRINCIPAL_PROFILE.regionLine}
+> ${PRINCIPAL_PROFILE.role} | ${PRINCIPAL_PROFILE.location}
 > Canonical URL: ${base}
 > Direct Contact: ${PRINCIPAL_PROFILE.email} | LinkedIn: ${PRINCIPAL_PROFILE.linkedin} | GitHub: ${PRINCIPAL_PROFILE.github}
+> CupelX Live Proofs: ${PRINCIPAL_PROFILE.cupelxChallengeUrl} | ${PRINCIPAL_PROFILE.cupelxArchitectureUrl}
 
 ## Engineering Premise
 
@@ -109,12 +120,187 @@ ${systemSections}
 
 ## Engineering Primitives
 
-- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour extraction split at dy/dx == 0 and rendered as 1 closed SVG path (0 U+0640 tatweel).
-- Agent-Native Markdown & WebMCP: Edge-negotiated Markdown plus read-only navigator.modelContext tools (document.modelContext fallback).
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour extraction (scripts/extract-bayan-kashida.py) split at dy/dx == 0 and rendered as 1 closed SVG path (0 U+0640 tatweel).
+- Static Agent Mirrors & WebMCP: Static mirrors (/llms.txt, /llms-full.txt, /index.md, /agents.json) plus read-only navigator.modelContext tools (document.modelContext fallback).
 
 ## Discovery Endpoints
 
 - Endpoints: ${base}/llms.txt | ${base}/llms-full.txt | ${base}/agents.json | ${base}/index.md
+- Terminal Fetch: curl -fsSL ${base}/llms.txt | curl -fsSL ${base}/index.md | curl -fsSL ${base}/llms-full.txt
 - WebMCP Tools (navigator.modelContext with document.modelContext fallback): get_principal_systems_dossier, simulate_deterministic_audit_gate
 `;
+}
+
+export function renderLlmsTxt(siteUrl: string = SITE_URL): string {
+  const base = siteUrl.replace(/\/+$/, "");
+  const bentoLines = BENTO_SYSTEMS.map((sys) => {
+    const linkPart = sys.externalUrl
+      ? ` (${sys.externalUrl} | ${PRINCIPAL_PROFILE.cupelxChallengeUrl} | ${PRINCIPAL_PROFILE.cupelxArchitectureUrl})`
+      : "";
+    return `- ${sys.num} ${sys.title}${linkPart}: ${sys.markdownLine}`;
+  }).join("\n");
+
+  const indexLines = INDEX_SYSTEMS.map(
+    (sys) => `- ${sys.num} ${sys.title}: ${sys.markdownLine}`,
+  ).join("\n");
+
+  return `# ${PRINCIPAL_PROFILE.name}
+
+> ${PRINCIPAL_PROFILE.role} | ${PRINCIPAL_PROFILE.location}
+
+Canonical URL: ${base}
+Contact: ${PRINCIPAL_PROFILE.email}
+GitHub: ${PRINCIPAL_PROFILE.github}
+LinkedIn: ${PRINCIPAL_PROFILE.linkedin}
+CupelX Live Audit: ${PRINCIPAL_PROFILE.cupelxChallengeUrl}
+CupelX Architecture: ${PRINCIPAL_PROFILE.cupelxArchitectureUrl}
+
+## Selected Production Systems (Interactive Bento)
+
+${bentoLines}
+
+## Systems & Research Index
+
+${indexLines}
+
+## Engineering Primitives
+
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic contour extraction (${ENGINE_BAY_PROOFS.kashidaCompiler}) with exact dy/dx == 0 baseline split and 1 closed SVG path (0 U+0640 tatweel).
+- Static Agent Mirrors & WebMCP: Static Markdown and JSON endpoints served directly on GitHub Pages plus read-only navigator.modelContext tools (document.modelContext fallback).
+
+## Executable Source Proofs
+
+- Deterministic Solvers: ${ENGINE_BAY_PROOFS.instruments}
+- Kashida Compiler: ${ENGINE_BAY_PROOFS.kashidaCompiler}
+- WebMCP Tool Contracts: ${ENGINE_BAY_PROOFS.webmcp}
+- Sub-Pixel QA Harness: ${ENGINE_BAY_PROOFS.qaHarness}
+
+## Agent Endpoints
+
+- [Structured Markdown Dossier](${base}/index.md): Full brief (< 2,200 tokens).
+- [Extended Technical Context](${base}/llms-full.txt): Specs, invariants, and WebMCP descriptors.
+- [Machine Discovery Manifest](${base}/agents.json): Static mirror metadata and navigator.modelContext tools.
+- Terminal Fetch: curl -fsSL ${base}/llms.txt | curl -fsSL ${base}/index.md | curl -fsSL ${base}/llms-full.txt
+`;
+}
+
+export function renderLlmsFullTxt(siteUrl: string = SITE_URL): string {
+  const base = siteUrl.replace(/\/+$/, "");
+  const systemBlocks = SYSTEMS_REGISTRY.map((sys) => {
+    const linkSuffix = sys.externalUrl
+      ? ` (${sys.externalUrl} | ${PRINCIPAL_PROFILE.cupelxChallengeUrl} | ${PRINCIPAL_PROFILE.cupelxArchitectureUrl})`
+      : "";
+    const specLine = sys.specs.map((sp) => `${sp.label}: ${sp.value}`).join(" | ");
+    const invLines = sys.invariants.map((inv) => `- Invariant: ${inv}`).join("\n");
+    return `### ${sys.num} / ${sys.title}${linkSuffix}
+- Summary: ${sys.sheetSummary}
+- Outcome: ${sys.productionOutcome}
+- Specs: ${specLine}
+${invLines}`;
+  }).join("\n\n");
+
+  return `# ${PRINCIPAL_PROFILE.name} | Extended Architecture & Verification Context
+
+Canonical URL: ${base}
+Author: ${PRINCIPAL_PROFILE.name}
+Role: ${PRINCIPAL_PROFILE.role}
+Base: ${PRINCIPAL_PROFILE.location}
+Email: ${PRINCIPAL_PROFILE.email}
+GitHub: ${PRINCIPAL_PROFILE.github}
+LinkedIn: ${PRINCIPAL_PROFILE.linkedin}
+CupelX Supported ERPs: ${SUPPORTED_ERPS_PROSE}
+Auto-Forge 5 Gates: ${FORGE_GATE_SUMMARY}
+
+## 1. Governing Architectural Principle
+
+Shipping financial compliance engines, sovereign optimizers, outbound GTM systems, and executive BI across GCC, Europe, and US teams using Python, TypeScript, Rust, FastAPI, PostgreSQL, n8n, Claude Code, and MCP servers. Every monetary calculation, qualification gate, and optimization routine runs outside LLM generation with explicit refusal boundaries.
+
+## 2. Ten Curated Production Systems
+
+${systemBlocks}
+
+## 3. Engineering Primitives & Executable Source Proofs
+
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour table welded across a dy/dx == 0 horizontal baseline rail, rendered as 1 closed SVG path with 0 U+0640 tatweel. Source: ${ENGINE_BAY_PROOFS.kashidaCompiler}
+- Static Agent Mirrors & WebMCP: Static files served directly on GitHub Pages (/llms.txt, /index.md, /llms-full.txt, /agents.json) plus read-only tools registered on navigator.modelContext (document.modelContext fallback).
+- Deterministic Solvers: ${ENGINE_BAY_PROOFS.instruments}
+- WebMCP Tool Contracts: ${ENGINE_BAY_PROOFS.webmcp}
+- Sub-Pixel QA Harness: ${ENGINE_BAY_PROOFS.qaHarness}
+
+## 4. Terminal Fetch & WebMCP Read-Only Tools
+
+- curl -fsSL ${base}/llms.txt
+- curl -fsSL ${base}/index.md
+- curl -fsSL ${base}/llms-full.txt
+- Tool: get_principal_systems_dossier
+- Tool: simulate_deterministic_audit_gate
+`;
+}
+
+export function buildAgentsManifest(siteUrl: string = SITE_URL) {
+  const base = siteUrl.replace(/\/+$/, "");
+  const autoForgeGates = evaluateForgeGate("verified").gates.map(
+    (g) => `${g.num} ${g.label}`,
+  );
+  return {
+    schemaVersion: "2026-12-29",
+    name: PRINCIPAL_PROFILE.name,
+    role: PRINCIPAL_PROFILE.role,
+    location: PRINCIPAL_PROFILE.location,
+    regions: ["Cairo, Egypt (UTC+2)", "GCC (Dubai / Riyadh)", "EU & US Overlap"],
+    url: base,
+    contact: PRINCIPAL_PROFILE.email,
+    staticMirrors: {
+      hosting: "GitHub Pages static files",
+      llmsTxt: `${base}/llms.txt`,
+      llmsFullTxt: `${base}/llms-full.txt`,
+      indexMd: `${base}/index.md`,
+      agentsJson: `${base}/agents.json`,
+      curlCommands: [
+        `curl -fsSL ${base}/llms.txt`,
+        `curl -fsSL ${base}/index.md`,
+        `curl -fsSL ${base}/llms-full.txt`,
+      ],
+    },
+    supportedErps: [...SUPPORTED_ERPS],
+    autoForgeGates,
+    systemsCount: SYSTEMS_REGISTRY.length,
+    primitives: [
+      "Zero-Bump Single-Contour Arabic Kashida Vector Shaper",
+      "Static Agent Mirrors & WebMCP Surface",
+    ],
+    webmcp: {
+      surface: "navigator.modelContext.registerTool",
+      fallbackSurface: "document.modelContext.registerTool",
+      tools: [
+        {
+          name: "get_principal_systems_dossier",
+          readOnly: true,
+          description:
+            "Return Mohamed Amir El-Metwally's 10-system verified architecture dossier across Bento instruments and Research Index.",
+        },
+        {
+          name: "simulate_deterministic_audit_gate",
+          readOnly: true,
+          description:
+            "Run deterministic evaluators for CupelX, Mansoub, Hermes, Kamavi, MoCX, Auto-Forge, Quant, Studio, or API-Forensics.",
+        },
+      ],
+    },
+    artifacts: {
+      llmsTxt: `${base}/llms.txt`,
+      llmsFullTxt: `${base}/llms-full.txt`,
+      indexMd: `${base}/index.md`,
+      cupelx: PRINCIPAL_PROFILE.cupelxUrl,
+      cupelxChallenge: PRINCIPAL_PROFILE.cupelxChallengeUrl,
+      cupelxArchitecture: PRINCIPAL_PROFILE.cupelxArchitectureUrl,
+      github: PRINCIPAL_PROFILE.github,
+      linkedin: PRINCIPAL_PROFILE.linkedin,
+      sourceProofs: ENGINE_BAY_PROOFS,
+    },
+  };
+}
+
+export function renderAgentsJson(siteUrl: string = SITE_URL): string {
+  return `${JSON.stringify(buildAgentsManifest(siteUrl), null, 2)}\n`;
 }

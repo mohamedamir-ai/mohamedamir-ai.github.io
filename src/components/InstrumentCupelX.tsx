@@ -12,7 +12,8 @@ import { IconArrowUpRight, IconPause, IconPlay } from "./Icons";
 
 interface InstrumentCupelXProps {
   soundEnabled: boolean;
-  onOpenNotes: () => void;
+  notesOpen: boolean;
+  onOpenNotes: (triggerEl?: HTMLElement | null) => void;
 }
 
 function fmtUsd(value: number): string {
@@ -22,7 +23,11 @@ function fmtUsd(value: number): string {
   })}`;
 }
 
-export function InstrumentCupelX({ soundEnabled, onOpenNotes }: InstrumentCupelXProps) {
+export function InstrumentCupelX({
+  soundEnabled,
+  notesOpen,
+  onOpenNotes,
+}: InstrumentCupelXProps) {
   const [prefersReducedMotion] = useState<boolean>(() =>
     typeof window !== "undefined" &&
     Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches),
@@ -103,6 +108,7 @@ export function InstrumentCupelX({ soundEnabled, onOpenNotes }: InstrumentCupelX
         type="button"
         role="tab"
         aria-selected={stageMode === "cinema"}
+        aria-controls="cupelx-stage-panel"
         data-testid="cupelx-mode-cinema"
         onClick={() => handleStageMode("cinema")}
         className={`spring-btn min-h-[26px] rounded-full px-2.5 font-mono text-[10.5px] font-medium ${
@@ -117,6 +123,7 @@ export function InstrumentCupelX({ soundEnabled, onOpenNotes }: InstrumentCupelX
         type="button"
         role="tab"
         aria-selected={stageMode === "sim"}
+        aria-controls="cupelx-stage-panel"
         data-testid="cupelx-mode-sim"
         onClick={() => handleStageMode("sim")}
         className={`spring-btn min-h-[26px] rounded-full px-2.5 font-mono text-[10.5px] font-medium ${
@@ -139,6 +146,8 @@ export function InstrumentCupelX({ soundEnabled, onOpenNotes }: InstrumentCupelX
       {stageMode === "cinema" ? (
         /* Flagship 60fps Obsidian Cinema Stage */
         <div
+          id="cupelx-stage-panel"
+          role="tabpanel"
           data-bento-stage="cupelx"
           className="relative aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-[var(--hw-border)] bg-[#08090c] md:flex-1"
         >
@@ -186,6 +195,8 @@ export function InstrumentCupelX({ soundEnabled, onOpenNotes }: InstrumentCupelX
       ) : (
         /* Dense Obsidian Pre-Wire Financial Control Stage (Audit Sim) */
         <div
+          id="cupelx-stage-panel"
+          role="tabpanel"
           data-bento-stage="cupelx"
           className="relative flex min-h-[282px] w-full flex-col justify-between gap-2.5 overflow-hidden rounded-[14px] border border-[var(--hw-border)] bg-[#0b0d11] p-3.5 text-[#f4f4f6] sm:p-4 md:flex-1"
         >
@@ -197,9 +208,11 @@ export function InstrumentCupelX({ soundEnabled, onOpenNotes }: InstrumentCupelX
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Audit packet">
+            <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Audit packet">
               <button
                 type="button"
+                role="tab"
+                aria-selected={track === "freight"}
                 data-testid="cupelx-track-freight"
                 onClick={() => {
                   playMechanicalTick("click", soundEnabled);
@@ -216,6 +229,8 @@ export function InstrumentCupelX({ soundEnabled, onOpenNotes }: InstrumentCupelX
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={track === "pharma"}
                 data-testid="cupelx-track-pharma"
                 onClick={() => {
                   playMechanicalTick("veto", soundEnabled);
@@ -314,23 +329,27 @@ export function InstrumentCupelX({ soundEnabled, onOpenNotes }: InstrumentCupelX
             {audit.lines.map((line) => (
               <div
                 key={line.id}
-                className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-[9px] border px-3 py-1.5 text-xs ${
+                data-testid="cupelx-evidence-row"
+                className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-[9px] border px-2.5 py-2 text-xs sm:px-3 sm:py-1.5 ${
                   line.flagged
                     ? "border-[#f87171]/35 bg-[#f87171]/10"
                     : "border-white/10 bg-[#08090c]"
                 }`}
               >
-                <div className="flex min-w-0 items-center gap-2 overflow-hidden">
-                  <span className="shrink-0 rounded-[5px] border border-white/15 bg-[#151921] px-1.5 py-0.5 font-mono text-[10px] text-[#93c5fd]">
+                <div className="flex min-w-0 items-start gap-2">
+                  <span className="mt-[1px] shrink-0 whitespace-nowrap rounded-[5px] border border-white/15 bg-[#151921] px-1.5 py-0.5 font-mono text-[10px] text-[#93c5fd]">
                     {line.pageRef}
                   </span>
-                  <span className="truncate text-[11.5px] font-medium text-[#e5e7eb]">
+                  <span
+                    data-testid="cupelx-evidence-label"
+                    className="min-w-0 break-words text-[11.5px] font-medium leading-snug text-[#e5e7eb]"
+                  >
                     {line.label}
                   </span>
                 </div>
                 <span
                   data-numeric-readout="true"
-                  className={`shrink-0 font-mono text-[11px] font-semibold tabular-nums ${
+                  className={`mt-[1px] shrink-0 whitespace-nowrap text-right font-mono text-[11px] font-semibold tabular-nums ${
                     line.flagged ? "text-[#fca5a5]" : "text-[#a7f3d0]"
                   }`}
                 >
@@ -348,7 +367,7 @@ export function InstrumentCupelX({ soundEnabled, onOpenNotes }: InstrumentCupelX
                 : "20s Finance approval gate"}
             </span>
             <span className="text-[#dbeafe]">
-              ERP: {SUPPORTED_ERPS.join(" · ")}
+              ERP: {SUPPORTED_ERPS.join(", ")}
             </span>
           </div>
         </div>
@@ -368,7 +387,17 @@ export function InstrumentCupelX({ soundEnabled, onOpenNotes }: InstrumentCupelX
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={PRINCIPAL_PROFILE.cupelxChallengeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="cupelx-live-audit-link"
+            className="spring-btn inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[var(--control-active-bg)] px-3.5 text-xs font-medium text-[var(--control-active-ink)] no-underline"
+          >
+            <span>30s Live Audit</span>
+            <IconArrowUpRight className="h-3.5 w-3.5" />
+          </a>
           <a
             href={PRINCIPAL_PROFILE.cupelxUrl}
             target="_blank"
@@ -380,9 +409,13 @@ export function InstrumentCupelX({ soundEnabled, onOpenNotes }: InstrumentCupelX
           </a>
           <button
             type="button"
-            onClick={() => {
+            data-testid="field-notes-cupelx"
+            aria-expanded={notesOpen}
+            aria-controls="engineering-sheet-cupelx"
+            aria-haspopup="dialog"
+            onClick={(e) => {
               playMechanicalTick("snap", soundEnabled);
-              onOpenNotes();
+              onOpenNotes(e.currentTarget);
             }}
             className="spring-btn inline-flex min-h-[36px] items-center rounded-full border border-[var(--border-hairline)] bg-transparent px-3.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
           >

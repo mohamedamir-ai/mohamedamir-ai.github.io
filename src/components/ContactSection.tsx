@@ -20,8 +20,7 @@ export function ContactSection({ soundEnabled }: ContactSectionProps) {
             </h2>
             <p className="mt-1.5 mb-0 text-sm leading-relaxed text-[var(--ink-primary)]">
               Available for high-impact AI Systems, Forward-Deployed Engineering, and GTM
-              Architecture mandates across Cairo (UTC+2), GCC (Dubai / Riyadh), and EU &amp; US
-              overlap teams.
+              Architecture mandates. {PRINCIPAL_PROFILE.location}.
             </p>
           </div>
 
@@ -33,6 +32,24 @@ export function ContactSection({ soundEnabled }: ContactSectionProps) {
             >
               <IconMail className="h-3.5 w-3.5" />
               <span>{PRINCIPAL_PROFILE.email}</span>
+            </a>
+            <a
+              href={PRINCIPAL_PROFILE.cupelxChallengeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="spring-btn inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 font-mono text-[11px] font-medium text-[var(--ink-primary)] no-underline"
+            >
+              <span>30s Live Audit</span>
+              <IconArrowUpRight className="h-3 w-3" />
+            </a>
+            <a
+              href={PRINCIPAL_PROFILE.cupelxArchitectureUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="spring-btn inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] no-underline hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+            >
+              <span>CupelX Architecture</span>
+              <IconArrowUpRight className="h-3 w-3" />
             </a>
             <a
               href={PRINCIPAL_PROFILE.linkedin}

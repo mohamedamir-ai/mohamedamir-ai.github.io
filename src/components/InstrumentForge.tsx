@@ -9,10 +9,15 @@ import { SYSTEM_BY_ID } from "../lib/systemsRegistry";
 
 interface InstrumentForgeProps {
   soundEnabled: boolean;
-  onOpenNotes: () => void;
+  notesOpen: boolean;
+  onOpenNotes: (triggerEl?: HTMLElement | null) => void;
 }
 
-export function InstrumentForge({ soundEnabled, onOpenNotes }: InstrumentForgeProps) {
+export function InstrumentForge({
+  soundEnabled,
+  notesOpen,
+  onOpenNotes,
+}: InstrumentForgeProps) {
   const [scenario, setScenario] = useState<ForgeScenario>("verified");
   const [selectedGate, setSelectedGate] = useState<ForgeGateId>("cross_critic");
   const state = useMemo(() => evaluateForgeGate(scenario), [scenario]);
@@ -62,8 +67,12 @@ export function InstrumentForge({ soundEnabled, onOpenNotes }: InstrumentForgePr
 
           <button
             type="button"
-            role="switch"
-            aria-checked={quarantined}
+            aria-pressed={quarantined}
+            aria-label={
+              quarantined
+                ? "Switch Auto-Forge to Verified state"
+                : "Simulate Auto-Forge boundary breach"
+            }
             data-testid="forge-toggle"
             onClick={() => {
               const next: ForgeScenario = quarantined ? "verified" : "breach";
@@ -231,9 +240,13 @@ export function InstrumentForge({ soundEnabled, onOpenNotes }: InstrumentForgePr
 
         <button
           type="button"
-          onClick={() => {
+          data-testid="field-notes-forge"
+          aria-expanded={notesOpen}
+          aria-controls="engineering-sheet-forge"
+          aria-haspopup="dialog"
+          onClick={(e) => {
             playMechanicalTick("snap", soundEnabled);
-            onOpenNotes();
+            onOpenNotes(e.currentTarget);
           }}
           className="spring-btn inline-flex min-h-[36px] shrink-0 items-center rounded-full border border-[var(--border-hairline)] bg-transparent px-3.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
         >

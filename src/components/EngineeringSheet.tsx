@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { playMechanicalTick } from "../lib/audioFoley";
 import {
   AMIRFLOW_METRICS,
@@ -27,7 +27,7 @@ import {
   runMansoubSimulation,
 } from "../lib/instruments";
 import { useSpringNumber } from "../lib/motion";
-import { SUPPORTED_ERPS } from "../lib/siteConfig";
+import { SUPPORTED_ERPS_PROSE } from "../lib/siteConfig";
 import { SYSTEM_BY_ID, type SystemId } from "../lib/systemsRegistry";
 import { IconArrowUpRight, IconClose } from "./Icons";
 import { ForensicsPrismStage } from "./InstrumentForensics";
@@ -37,6 +37,7 @@ export type SheetProjectId = SystemId;
 
 interface EngineeringSheetProps {
   project: SheetProjectId | null;
+  openerRef?: RefObject<HTMLElement | null>;
   paletteOpen: boolean;
   soundEnabled: boolean;
   onClose: () => void;
@@ -51,13 +52,19 @@ function formatCurrency(usd: number): string {
 
 export function EngineeringSheet({
   project,
+  openerRef,
   paletteOpen,
   soundEnabled,
   onClose,
 }: EngineeringSheetProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
-  const openerRef = useRef<HTMLElement | null>(null);
+  const capturedOpenerRef = useRef<HTMLElement | null>(null);
+  const prevProjectRef = useRef<SheetProjectId | null>(null);
+  const paletteOpenRef = useRef(paletteOpen);
+  const onCloseRef = useRef(onClose);
+  paletteOpenRef.current = paletteOpen;
+  onCloseRef.current = onClose;
 
   const [cupelxTrack, setCupelxTrack] = useState<CupelxTrack>("freight");
   const [cupelxStage, setCupelxStage] = useState<CupelxStage>(2);
@@ -74,21 +81,45 @@ export function EngineeringSheet({
   const [uiaTarget, setUiaTarget] = useState<UiaTargetRef>("edit_04");
 
   useEffect(() => {
-    if (!project) return;
-    openerRef.current = document.activeElement as HTMLElement | null;
-    const timer = window.setTimeout(() => closeBtnRef.current?.focus(), 10);
+    const wasOpen = prevProjectRef.current !== null;
+    prevProjectRef.current = project;
+
+    if (!project) {
+      if (wasOpen) {
+        const target = capturedOpenerRef.current;
+        capturedOpenerRef.current = null;
+        if (target && target.isConnected) {
+          const inertAncestor = target.closest("[inert]");
+          if (inertAncestor) {
+            inertAncestor.removeAttribute("inert");
+          }
+          try {
+            target.focus({ preventScroll: true });
+          } catch {
+            // Ignore focus restoration errors.
+          }
+        }
+      }
+      return;
+    }
+
+    if (!wasOpen) {
+      capturedOpenerRef.current =
+        openerRef?.current ?? (document.activeElement as HTMLElement | null);
+    }
+    const timer = window.setTimeout(() => closeBtnRef.current?.focus({ preventScroll: true }), 0);
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (paletteOpen) return;
+      if (paletteOpenRef.current) return;
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key === "Tab" && panelRef.current) {
         const focusables = Array.from(
           panelRef.current.querySelectorAll<HTMLElement>(
-            'button, a[href], input, [tabindex]:not([tabindex="-1"])',
+            'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
           ),
         ).filter((el) => !el.hasAttribute("disabled"));
         if (focusables.length === 0) return;
@@ -108,9 +139,8 @@ export function EngineeringSheet({
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("keydown", onKeyDown);
-      openerRef.current?.focus?.();
     };
-  }, [project, paletteOpen, onClose]);
+  }, [project, openerRef]);
 
   const cupelxState = useMemo(
     () => cupelxReducer("gate", cupelxTrack, cupelxStage),
@@ -162,6 +192,7 @@ export function EngineeringSheet({
 
   return (
     <div
+      id={`engineering-sheet-${project}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="sheet-title"
@@ -240,9 +271,11 @@ export function EngineeringSheet({
                 <span className="font-mono text-xs font-medium text-[var(--ink-primary)]">
                   Deterministic Voucher Check
                 </span>
-                <div className="flex gap-1.5">
+                <div className="flex gap-1.5" role="tablist" aria-label="CupelX voucher packet">
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={cupelxTrack === "freight"}
                     onClick={() => {
                       playMechanicalTick("click", soundEnabled);
                       setCupelxTrack("freight");
@@ -258,6 +291,8 @@ export function EngineeringSheet({
                   </button>
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={cupelxTrack === "pharma"}
                     onClick={() => {
                       playMechanicalTick("veto", soundEnabled);
                       setCupelxTrack("pharma");
@@ -292,15 +327,15 @@ export function EngineeringSheet({
                     className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="shrink-0 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-well)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]">
+                      <div className="flex flex-wrap items-start gap-1.5">
+                        <span className="shrink-0 whitespace-nowrap rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-well)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]">
                           {line.pageRef}
                         </span>
-                        <span className="truncate font-medium text-[var(--ink-primary)]">
+                        <span className="min-w-0 break-words font-medium leading-snug text-[var(--ink-primary)]">
                           {line.label}
                         </span>
                       </div>
-                      <div className="mt-0.5 truncate font-mono text-[11px] text-[var(--ink-secondary)]">
+                      <div className="mt-0.5 break-words font-mono text-[11px] leading-snug text-[var(--ink-secondary)]">
                         {line.note}
                       </div>
                     </div>
@@ -315,14 +350,14 @@ export function EngineeringSheet({
               </div>
 
               <div className="font-mono text-[11px] text-[var(--ink-secondary)]">
-                Supported ERPs: {SUPPORTED_ERPS.join(" · ")}
+                Supported ERPs: {SUPPORTED_ERPS_PROSE}
               </div>
             </div>
           ) : null}
 
           {project === "mansoub" ? (
             <div className="space-y-3">
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Mansoub fiscal scenario">
                 {(
                   [
                     ["baseline", "Baseline"],
@@ -334,6 +369,8 @@ export function EngineeringSheet({
                   <button
                     key={key}
                     type="button"
+                    role="tab"
+                    aria-selected={mansoubPreset === key}
                     onClick={() => {
                       playMechanicalTick("click", soundEnabled);
                       setMansoubPreset(key);
@@ -374,7 +411,7 @@ export function EngineeringSheet({
 
           {project === "hermes" ? (
             <div className="space-y-3">
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Hermes qualification scenario">
                 {(
                   [
                     ["qualified", "Qualified ICP"],
@@ -385,6 +422,8 @@ export function EngineeringSheet({
                   <button
                     key={key}
                     type="button"
+                    role="tab"
+                    aria-selected={hermesScenario === key}
                     onClick={() => {
                       playMechanicalTick(key === "qualified" ? "snap" : "veto", soundEnabled);
                       setHermesScenario(key);
@@ -423,11 +462,13 @@ export function EngineeringSheet({
 
           {project === "kamavi" ? (
             <div className="space-y-3">
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Kamavi onboarding stage">
                 {KAMAVI_STEPS.map((step) => (
                   <button
                     key={step.stage}
                     type="button"
+                    role="tab"
+                    aria-selected={kamaviStage === step.stage}
                     onClick={() => {
                       playMechanicalTick("detent", soundEnabled);
                       setKamaviStage(step.stage);
@@ -453,7 +494,7 @@ export function EngineeringSheet({
 
           {project === "mocx" ? (
             <div className="space-y-3">
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Arweqah operational view">
                 {(
                   [
                     ["sla", "SLA Ticketing"],
@@ -464,6 +505,8 @@ export function EngineeringSheet({
                   <button
                     key={key}
                     type="button"
+                    role="tab"
+                    aria-selected={mocxView === key}
                     onClick={() => {
                       playMechanicalTick("click", soundEnabled);
                       setMocxView(key);
@@ -489,7 +532,7 @@ export function EngineeringSheet({
 
           {project === "quant" ? (
             <div className="space-y-3">
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Microstructure regime">
                 {(
                   [
                     ["pocket", "HVN Pocket"],
@@ -500,6 +543,8 @@ export function EngineeringSheet({
                   <button
                     key={key}
                     type="button"
+                    role="tab"
+                    aria-selected={quantRegime === key}
                     onClick={() => {
                       playMechanicalTick(key === "veto" ? "veto" : "click", soundEnabled);
                       setQuantRegime(key);
@@ -542,7 +587,7 @@ export function EngineeringSheet({
           {project === "forge" ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex gap-1.5">
+                <div className="flex gap-1.5" role="tablist" aria-label="Auto-Forge scenario">
                   {(
                     [
                       ["verified", "Verified Patch"],
@@ -552,6 +597,8 @@ export function EngineeringSheet({
                     <button
                       key={key}
                       type="button"
+                      role="tab"
+                      aria-selected={forgeScenario === key}
                       onClick={() => {
                         playMechanicalTick(key === "breach" ? "veto" : "seal", soundEnabled);
                         setForgeScenario(key);
@@ -598,7 +645,7 @@ export function EngineeringSheet({
 
           {project === "studio" ? (
             <div className="space-y-3">
-              <div className="flex gap-1.5">
+              <div className="flex gap-1.5" role="tablist" aria-label="Studio timeline mode">
                 {(
                   [
                     ["cinema", "60fps Cinema Seeker"],
@@ -608,6 +655,8 @@ export function EngineeringSheet({
                   <button
                     key={key}
                     type="button"
+                    role="tab"
+                    aria-selected={studioMode === key}
                     onClick={() => {
                       playMechanicalTick("harmonic", soundEnabled);
                       setStudioMode(key);
@@ -694,9 +743,11 @@ export function EngineeringSheet({
 
           {project === "amirflow" ? (
             <div className="space-y-3">
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2" role="tablist" aria-label="AmirFlow UIA target">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={uiaTarget === "edit_04"}
                   onClick={() => {
                     playMechanicalTick("click", soundEnabled);
                     setUiaTarget("edit_04");
@@ -711,6 +762,8 @@ export function EngineeringSheet({
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={uiaTarget === "pwd_01"}
                   onClick={() => {
                     playMechanicalTick("veto", soundEnabled);
                     setUiaTarget("pwd_01");
@@ -782,19 +835,48 @@ export function EngineeringSheet({
           </p>
         </section>
 
-        {meta.externalUrl ? (
-          <div className="mt-5 flex justify-end">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+          {meta.sourceProofUrl ? (
             <a
-              href={meta.externalUrl}
+              href={meta.sourceProofUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="spring-btn inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[var(--control-active-bg)] px-4 text-xs font-medium text-[var(--control-active-ink)] no-underline"
+              data-testid="sheet-source-proof"
+              className="spring-btn inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-well)] px-3 font-mono text-[11px] font-medium text-[var(--ink-primary)] no-underline hover:border-[var(--border-strong)]"
             >
-              <span>{meta.externalLabel}</span>
-              <IconArrowUpRight className="h-3.5 w-3.5" />
+              <span>Source: {meta.sourceProofLabel}</span>
+              <IconArrowUpRight className="h-3 w-3" />
             </a>
+          ) : (
+            <span />
+          )}
+
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {meta.secondaryLinks?.map((link) => (
+              <a
+                key={link.url}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="spring-btn inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-xs font-medium text-[var(--ink-primary)] no-underline"
+              >
+                <span>{link.label}</span>
+                <IconArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            ))}
+            {meta.externalUrl ? (
+              <a
+                href={meta.externalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="spring-btn inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[var(--control-active-bg)] px-4 text-xs font-medium text-[var(--control-active-ink)] no-underline"
+              >
+                <span>{meta.externalLabel}</span>
+                <IconArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            ) : null}
           </div>
-        ) : null}
+        </div>
       </div>
     </div>
   );

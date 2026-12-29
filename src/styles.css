@@ -229,6 +229,8 @@ html[data-theme="dark"] {
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+  scroll-padding-bottom: 120px;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
 }
@@ -330,9 +332,19 @@ input:focus-visible,
   outline-offset: 2px;
 }
 
+[data-bento-stage="cupelx"] :is(button, a):focus-visible,
+[data-bento-stage="kamavi"] :is(button, a):focus-visible,
+[data-bento-stage="forge"] :is(button, a):focus-visible,
+[data-bento-stage="forensics"] :is(button, a):focus-visible {
+  outline-color: #f4f4f6;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .dock-shell {
+    transition: none;
   }
   .spring-btn,
   .spring-btn:hover,

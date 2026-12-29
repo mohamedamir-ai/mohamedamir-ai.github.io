@@ -9,10 +9,15 @@ import { SYSTEM_BY_ID } from "../lib/systemsRegistry";
 
 interface InstrumentKamaviProps {
   soundEnabled: boolean;
-  onOpenNotes: () => void;
+  notesOpen: boolean;
+  onOpenNotes: (triggerEl?: HTMLElement | null) => void;
 }
 
-export function InstrumentKamavi({ soundEnabled, onOpenNotes }: InstrumentKamaviProps) {
+export function InstrumentKamavi({
+  soundEnabled,
+  notesOpen,
+  onOpenNotes,
+}: InstrumentKamaviProps) {
   const [stage, setStage] = useState<KamaviStage>(3);
   const state = useMemo(() => evaluateKamaviOnboarding(stage), [stage]);
 
@@ -77,22 +82,31 @@ export function InstrumentKamavi({ soundEnabled, onOpenNotes }: InstrumentKamavi
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-1.5 font-mono sm:gap-2">
-          <div className="min-w-0 rounded-[8px] border border-white/10 bg-[#14171d] px-1.5 py-1.5 sm:px-2.5">
-            <div className="truncate text-[9px] text-[#9ea5b3] sm:text-[10px]">Provisioning</div>
-            <div data-numeric-readout="true" className="text-xs font-semibold text-[#f4f4f6] tabular-nums">
+        <div className="grid grid-cols-1 gap-1.5 font-mono min-[440px]:grid-cols-3 sm:gap-2">
+          <div
+            data-testid="kamavi-metric-chip"
+            className="flex min-w-0 items-baseline justify-between gap-2 rounded-[8px] border border-white/10 bg-[#14171d] px-2.5 py-1.5 min-[440px]:block"
+          >
+            <div className="text-[10px] text-[#9ea5b3]">Provisioning</div>
+            <div data-numeric-readout="true" className="whitespace-nowrap text-xs font-semibold text-[#f4f4f6] tabular-nums">
               {state.totalSeconds}s
             </div>
           </div>
-          <div className="min-w-0 rounded-[8px] border border-white/10 bg-[#14171d] px-1.5 py-1.5 sm:px-2.5">
-            <div className="truncate text-[9px] text-[#9ea5b3] sm:text-[10px]">Manual Steps</div>
+          <div
+            data-testid="kamavi-metric-chip"
+            className="flex min-w-0 items-baseline justify-between gap-2 rounded-[8px] border border-white/10 bg-[#14171d] px-2.5 py-1.5 min-[440px]:block"
+          >
+            <div className="text-[10px] text-[#9ea5b3]">Manual Steps</div>
             <div data-numeric-readout="true" className="whitespace-nowrap text-xs font-semibold text-[#6ee7b7] tabular-nums">
               {state.manualStepsBefore} -&gt; {state.manualStepsAfter}
             </div>
           </div>
-          <div className="min-w-0 rounded-[8px] border border-white/10 bg-[#14171d] px-1.5 py-1.5 sm:px-2.5">
-            <div className="truncate text-[9px] text-[#9ea5b3] sm:text-[10px]">Handoff Errors</div>
-            <div data-numeric-readout="true" className="text-xs font-semibold text-[#f4f4f6] tabular-nums">
+          <div
+            data-testid="kamavi-metric-chip"
+            className="flex min-w-0 items-baseline justify-between gap-2 rounded-[8px] border border-white/10 bg-[#14171d] px-2.5 py-1.5 min-[440px]:block"
+          >
+            <div className="text-[10px] text-[#9ea5b3]">Handoff Errors</div>
+            <div data-numeric-readout="true" className="whitespace-nowrap text-xs font-semibold text-[#f4f4f6] tabular-nums">
               -{state.handoffErrorCutPct}%+
             </div>
           </div>
@@ -114,9 +128,13 @@ export function InstrumentKamavi({ soundEnabled, onOpenNotes }: InstrumentKamavi
 
         <button
           type="button"
-          onClick={() => {
+          data-testid="field-notes-kamavi"
+          aria-expanded={notesOpen}
+          aria-controls="engineering-sheet-kamavi"
+          aria-haspopup="dialog"
+          onClick={(e) => {
             playMechanicalTick("snap", soundEnabled);
-            onOpenNotes();
+            onOpenNotes(e.currentTarget);
           }}
           className="spring-btn inline-flex min-h-[36px] shrink-0 items-center rounded-full border border-[var(--border-hairline)] bg-transparent px-3.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
         >

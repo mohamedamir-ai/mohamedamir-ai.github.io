@@ -1,12 +1,12 @@
 # Mohamed Amir El-Metwally
 
-> AI Systems, GTM & Forward-Deployed Workflow Architect | Cairo (UTC+2) · GCC (Dubai / Riyadh) · EU & US Overlap
+> AI Systems, GTM & Forward-Deployed Workflow Architect | Cairo, Egypt (UTC+2) | GCC (Dubai / Riyadh) | EU & US Overlap
 
 Executive systems portfolio hosted at `https://mohamedamir-ai.github.io` showcasing financial compliance engines, sovereign optimizers, outbound GTM systems, and executive BI built with Python, TypeScript, Rust, FastAPI, PostgreSQL, n8n, Claude Code, and MCP servers.
 
 ## Selected Systems (6 Bento Instruments)
 
-- **01 CupelX** ([cupelx.com](https://cupelx.com)): Pre-wire trade and pharma control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and Odoo, SAP Business One, and NetSuite exports.
+- **01 CupelX** ([cupelx.com](https://cupelx.com) | [30s Live Audit](https://cupelx.com/challenge) | [Architecture](https://cupelx.com/architecture)): Pre-wire trade and pharma control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and Odoo, SAP Business One, Oracle NetSuite, and QuickBooks Online exports.
 - **02 Mansoub**: Sovereign macro-fiscal `HiGHS` LP/MIP optimizer (`5.6ms`) grounded in 54 official filings across 14 institutions (`782` SQLite FTS5 nodes, `63` bounding-box proofs) exporting 4-page bilingual `AR/EN` briefs.
 - **03 Hermes Account Intelligence & Qualification Engine**: Rust/Tauri + Python multi-signal account scoring, ERP readiness and headcount gates, and exact GCC USD/SAR scoping (`$1,500 USD / 5,625 SAR` at the `3.75` peg).
 - **04 Kamavi Onboarding & Studio Pulse BI**: Google Workspace Add-on, raw RFC-2822 MIME HTML compiler, Stripe + Notion state gate, and binary ISO-32000 4-page PDF stamper (`30s` provisioning, `14 -> 1` manual steps, `-50%+` handoff errors).
@@ -23,10 +23,24 @@ Executive systems portfolio hosted at `https://mohamedamir-ai.github.io` showcas
 ## Engineering Primitives (2 Production Protocols)
 
 - **Zero-Bump Single-Contour Arabic Kashida Shaper**: Build-time `IBM Plex Sans Arabic` 600 contour extraction (`scripts/extract-bayan-kashida.py`) split on an exact `dy/dx == 0` horizontal rail and rendered as 1 closed SVG `<path>` (`0` `U+0640` tatweel in DOM text).
-- **Agent-Native Markdown & WebMCP Surface**: `llms.txt`, `index.md`, `agents.json`, and read-only `navigator.modelContext` tools (`document.modelContext` fallback).
+- **Static Agent Mirrors & WebMCP Surface**: Static `llms.txt`, `index.md`, `llms-full.txt`, and `agents.json` endpoints served directly from GitHub Pages, plus read-only `navigator.modelContext` tools (`document.modelContext` fallback).
 
-## Verification
+## Executable Proof & Engine Bay
+
+- [src/lib/instruments.ts](https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/instruments.ts): Deterministic CupelX pre-wire audit and Mansoub Skewed-t fiscal solvers.
+- [scripts/extract-bayan-kashida.py](https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/extract-bayan-kashida.py): OpenType `dy/dx == 0` single-contour Arabic kashida compiler.
+- [src/lib/webmcp.ts](https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/webmcp.ts): Read-only `navigator.modelContext` WebMCP tool contracts.
+- [scripts/verify_portfolio_qa.py](https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/verify_portfolio_qa.py): Sub-pixel `2x` DPR and interactive DOM/ARIA QA harness.
+
+## Confidentiality & Security Boundaries
+
+Live client ERP/pharma vaults and brokerage execution repositories remain private under client confidentiality and operational security boundaries. This public repository holds the interactive simulators, OpenType contour compiler, WebMCP tool contracts, and deterministic verification suite.
+
+## Verification & Static Agent Fetch
 
 ```bash
 VITE_SITE_URL=https://mohamedamir-ai.github.io npm run check
+curl -fsSL https://mohamedamir-ai.github.io/llms.txt
+curl -fsSL https://mohamedamir-ai.github.io/index.md
+curl -fsSL https://mohamedamir-ai.github.io/llms-full.txt
 ```

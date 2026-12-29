@@ -6,7 +6,8 @@ import { SYSTEM_BY_ID } from "../lib/systemsRegistry";
 interface InstrumentMocxProps {
   soundEnabled: boolean;
   theme: "light" | "dark";
-  onOpenNotes: () => void;
+  notesOpen: boolean;
+  onOpenNotes: (triggerEl?: HTMLElement | null) => void;
 }
 
 const VIEWS: readonly { key: MocxView; label: string }[] = [
@@ -18,6 +19,7 @@ const VIEWS: readonly { key: MocxView; label: string }[] = [
 export function InstrumentMocx({
   soundEnabled,
   theme,
+  notesOpen,
   onOpenNotes,
 }: InstrumentMocxProps) {
   const [view, setView] = useState<MocxView>("sla");
@@ -56,13 +58,19 @@ export function InstrumentMocx({
           </span>
         </div>
 
-        <div className="my-2 flex flex-wrap gap-1.5">
+        <div
+          className="my-2 flex flex-wrap gap-1.5"
+          role="tablist"
+          aria-label="Arweqah operational views"
+        >
           {VIEWS.map((tab) => {
             const active = view === tab.key;
             return (
               <button
                 key={tab.key}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 data-testid={`mocx-btn-${tab.key}`}
                 onClick={() => {
                   playMechanicalTick("click", soundEnabled);
@@ -126,9 +134,13 @@ export function InstrumentMocx({
 
         <button
           type="button"
-          onClick={() => {
+          data-testid="field-notes-mocx"
+          aria-expanded={notesOpen}
+          aria-controls="engineering-sheet-mocx"
+          aria-haspopup="dialog"
+          onClick={(e) => {
             playMechanicalTick("snap", soundEnabled);
-            onOpenNotes();
+            onOpenNotes(e.currentTarget);
           }}
           className="spring-btn inline-flex min-h-[36px] shrink-0 items-center rounded-full border border-[var(--border-hairline)] bg-transparent px-3.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
         >

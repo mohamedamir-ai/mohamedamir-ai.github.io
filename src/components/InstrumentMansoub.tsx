@@ -11,7 +11,8 @@ import { SYSTEM_BY_ID } from "../lib/systemsRegistry";
 interface InstrumentMansoubProps {
   soundEnabled: boolean;
   theme: "light" | "dark";
-  onOpenNotes: () => void;
+  notesOpen: boolean;
+  onOpenNotes: (triggerEl?: HTMLElement | null) => void;
 }
 
 const FISCAL_YEARS = ["FY26", "FY27", "FY28", "FY29", "FY30"] as const;
@@ -45,10 +46,13 @@ function buildScenarioFromStress(stress: number): MansoubScenarioInput {
 export function InstrumentMansoub({
   soundEnabled,
   theme,
+  notesOpen,
   onOpenNotes,
 }: InstrumentMansoubProps) {
   const [stress, setStress] = useState(0.14);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const activePresetKey =
+    stress < 0.25 ? "base" : stress < 0.75 ? "post_imf" : "severe";
 
   const scenario = useMemo(() => buildScenarioFromStress(stress), [stress]);
   const sim = useMemo(() => runMansoubSimulation(scenario), [scenario]);
@@ -330,13 +334,15 @@ export function InstrumentMansoub({
             isLight ? "text-[#4b505a]" : "text-[#a5abb8]"
           }`}
         >
-          <div className="flex items-center gap-1" role="group" aria-label="Fiscal stress presets">
+          <div className="flex items-center gap-1" role="tablist" aria-label="Fiscal stress presets">
             {STRESS_PRESETS.map((preset) => {
-              const active = Math.abs(stress - preset.value) < 0.08;
+              const active = activePresetKey === preset.key;
               return (
                 <button
                   key={preset.key}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   data-testid={`mansoub-preset-${preset.key}`}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -385,9 +391,13 @@ export function InstrumentMansoub({
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
-            onClick={() => {
+            data-testid="field-notes-mansoub"
+            aria-expanded={notesOpen}
+            aria-controls="engineering-sheet-mansoub"
+            aria-haspopup="dialog"
+            onClick={(e) => {
               playMechanicalTick("snap", soundEnabled);
-              onOpenNotes();
+              onOpenNotes(e.currentTarget);
             }}
             className="spring-btn inline-flex min-h-[36px] items-center rounded-full border border-[var(--border-hairline)] bg-transparent px-3.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
           >

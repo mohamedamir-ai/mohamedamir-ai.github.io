@@ -3,10 +3,12 @@
 Canonical URL: __SITE_URL__
 Author: Mohamed Amir El-Metwally
 Role: AI Systems, GTM & Forward-Deployed Workflow Architect
-Base: Cairo (UTC+2) · GCC (Dubai / Riyadh) · EU & US Overlap
+Base: Cairo, Egypt (UTC+2) | GCC (Dubai / Riyadh) | EU & US Overlap
 Email: amir@cupelx.com
 GitHub: https://github.com/mohamedamir-ai
 LinkedIn: https://www.linkedin.com/in/itsmohamedamir
+CupelX Supported ERPs: Odoo, SAP Business One, Oracle NetSuite, and QuickBooks Online
+Auto-Forge 5 Gates: 01 Worktree, 02 Secret Fence, 03 Test Suite, 04 Cross-Critic, 05 Twin Gate
 
 ## 1. Governing Architectural Principle
 
@@ -14,48 +16,88 @@ Shipping financial compliance engines, sovereign optimizers, outbound GTM system
 
 ## 2. Ten Curated Production Systems
 
-### 01 / CupelX (https://cupelx.com)
-- Pre-wire freight, customs, and pharma control engine pairing page-cited PDF extraction with exact rational landed-cost math and 20-second Finance approval gates.
-- Exports clean draft entries to Odoo, SAP Business One, and NetSuite. Card 01 pairs a silent 60fps cinema loop with an inline pre-wire audit simulator: freight fixture #MAEU992810 cuts -$340.00 detention and -$562.00 unbacked markup ($8,450.00 -> $7,548.00 net wire); pharma fixture #INV-2604 holds $48,000.00 on lot 2604B1 vs CoA 260481 mismatch.
+### 01 / CupelX (https://cupelx.com | https://cupelx.com/challenge | https://cupelx.com/architecture)
+- Summary: End-to-end multimodal trade, customs, and pharma pre-wire compliance engine pairing page-cited PDF extraction with exact rational landed-cost math and 20-second Finance approval gates across Odoo, SAP Business One, Oracle NetSuite, and QuickBooks Online.
+- Outcome: Freight audit #MAEU992810 cuts $902.00 ($340.00 detention + $562.00 unbacked markup) down to a $7,548.00 net wire, while #INV-2604 holds a full $48,000.00 batch pending lab verification. Every discrepancy links to its source page box and exports clean landed-cost entries to Odoo, SAP Business One, Oracle NetSuite, and QuickBooks Online.
+- Specs: Freight Hold: -$902.00 -> $7,548.00 net | Pharma Hold: $48,000.00 / 2,400 vials | Approval Gate: 20s Finance sign-off | Target ERPs: Odoo, SAP Business One, Oracle NetSuite, and QuickBooks Online
+- Invariant: Exact rational arithmetic eliminates floating-point drift and LLM math errors on landed-cost splits.
+- Invariant: Every flagged deduction carries source page citations before draft export to Odoo, SAP Business One, Oracle NetSuite, and QuickBooks Online.
 
-### 02 / Mansoub Macro-Fiscal Policy Simulation Platform
-- Sovereign macro-fiscal HiGHS LP/MIP optimizer (5.6ms) grounded in 54 official filings across 14 institutions.
-- 782-node SQLite FTS5 hybrid retrieval archive with 63 page-grounded bounding-box proofs and 18 bridged fiscal-calendar divergences.
-- Exports 4-page bilingual (AR/EN) executive briefs evaluated against the 69.5% FY2030 ceiling.
+### 02 / Mansoub
+- Summary: Sub-15ms (5.6ms) sovereign macro-fiscal HiGHS LP/MIP optimizer grounded in 54 official filings across 14 institutions, indexed into 782 SQLite FTS5 nodes with 63 page-grounded bounding-box proofs and 18 fiscal-calendar bridges exporting 4-page bilingual (AR/EN) executive briefs.
+- Outcome: Solves Debt Law of Motion, oil collar bounds, and Skewed-t DaR95 tail risk in 5.6ms against the 69.5% FY2030 ceiling, returning 4-page bilingual AR/EN briefs where every figure cites its source filing page.
+- Specs: Core Solve: 5.6 ms (SciPy / HiGHS MILP) | Archive Scale: 54 filings / 782 nodes | Grounded Proofs: 63 bboxes / 18 bridges | Brief Output: 4-page bilingual AR/EN
+- Invariant: Debt Law of Motion, oil collar hedges, and the 69.5% FY2030 ceiling solve deterministically inside SciPy / HiGHS.
+- Invariant: Hybrid SQLite FTS5 archive spans 14 institutions and reconciles 18 fiscal-calendar divergences.
 
 ### 03 / Hermes Account Intelligence & Qualification Engine
-- Rust/Tauri + Python engine executing multi-signal account scoring, ERP readiness and 25-staff headcount qualification gates, and exact GCC USD/SAR scoping outside LLM generation.
-- Neutral B2B fixture: GCC Industrial Distribution (140 staff, Odoo / SAP B1 verified, 92/100 score, $1,500 USD / 5,625 SAR at the 3.75 peg).
+- Summary: Rust/Tauri + Python account intelligence system executing multi-signal account scoring, ERP readiness and headcount qualification gates, and exact GCC USD/SAR scoping outside LLM generation.
+- Outcome: Rejects under-headcount and out-of-ICP records before any brief drafts. Qualifying accounts like GCC Industrial Distribution (140 staff, Odoo / SAP B1 verified, 92/100 score) lock an exact $1,500 USD / 5,625 SAR scope at the 3.75 peg before entering executive review.
+- Specs: Runtime: Rust/Tauri + Python | Qualification: ERP & Headcount Gate | Scoping: USD / SAR (3.75 Peg) | Output: Account Brief + LinkedIn
+- Invariant: Hard ERP readiness and 25-staff floors block unfit accounts before scoping runs.
+- Invariant: USD/SAR pricing computes outside LLM prose at the exact 3.75 peg ($1,500 / 5,625 SAR fixture).
 
-### 04 / Kamavi Studio Onboarding & Studio Pulse Executive BI
-- Inbox-native Google Workspace Add-on, raw RFC-2822 MIME HTML compiler, Stripe + Notion state gate, and binary ISO-32000 4-page PDF stamper.
-- 30s provisioning, manual steps collapsed from 14 -> 1, $0 e-signature seat cost, and -50%+ reduction in handoff errors.
-- Studio Pulse executive BI cockpits tracking MRR, pipeline value, sprint capacity, and tax-ready ledger governance.
+### 04 / Kamavi Onboarding & Studio Pulse
+- Summary: Inbox-native Google Workspace Add-on pairing a raw RFC-2822 MIME HTML compiler, Stripe + Notion verification state machine, and binary ISO-32000 4-page PDF contract stamper alongside Studio Pulse BI tracking MRR, pipeline value, and sprint capacity.
+- Outcome: Collapses 14 manual steps into 1 verified trigger with 30-second provisioning, $0 e-signature seat cost via native ISO-32000 stamping, and 50%+ fewer handoff errors across distributed teams.
+- Specs: Provisioning: 30s | Manual Steps: 14 -> 1 | Handoff Errors: -50%+ | Executive BI: MRR, Pipeline, Sprint, Ledger
+- Invariant: State machine blocks duplicate or unpaid onboarding packets before stamping 4-page ISO-32000 contracts.
+- Invariant: Studio Pulse unifies MRR, pipeline value, sprint capacity, and tax-ready ledger views for leadership.
 
-### 05 / Arweqah Alreyadah (Saudi Vision 2030 & MoCX Programs) | Riyadh, Saudi Arabia (Remote) | Dec 2025 - Present
-- AI Solutions & Workflow Architect (Client Contract). Expanded Oct 2026 to AI Solutions Architect & Internal AI R&D Lead across 50+ Vision 2030 social enterprises and national programs.
-- Stack: n8n, Webhook Bus, Slack, Notion, and LLM APIs. NIGSD ToT training playbooks and NDA-clean program runbooks hand off self-sufficient operations to staff.
+### 05 / Arweqah Alreyadah (Vision 2030 & MoCX)
+- Summary: AI Solutions & Workflow Architect (Client Contract, Riyadh, Remote, Dec 2025 - Present). Expanded Oct 2026 to AI Solutions Architect & Internal AI R&D Lead across 50+ Vision 2030 social enterprises and national programs using n8n, webhook buses, Slack, Notion, and LLM APIs.
+- Outcome: Automated SLA ticketing and live KPI hubs cut admin overhead by 40% to 50%, backed by NIGSD ToT training playbooks and NDA-clean program runbooks so operations stay self-sufficient after handoff.
+- Specs: Contract Role: AI Solutions & Workflow Architect | Scope (Oct 2026): 50+ Vision 2030 Programs | Staff Enablement: NIGSD ToT | Core Stack: n8n, Webhook Bus, Slack, Notion
+- Invariant: Expanded Oct 2026 to lead internal AI R&D and architecture across 50+ Vision 2030 social enterprises and national programs.
+- Invariant: Every automation ships with NDA-clean program runbooks and SLA escalation rules so non-technical teams can run it safely.
 
-### 06 / Auto-Forge & Sovereign Agent OS
-- 17,275 LOC Rust + Python runtime uniting Claude Code, MCP servers, isolated Git worktrees, secret fences, dual-family diff critics, and 5 deterministic release gates (01 Worktree, 02 Secret Fence, 03 Test Suite, 04 Cross-Critic, 05 Twin Gate).
-- Governance invariant: "A recorded statement doesn't itself authorize execution."
+### 06 / Auto-Forge & Agent OS
+- Summary: Production agent orchestration runtime uniting 17,275 LOC of Rust and Python with Claude Code, MCP servers, isolated Git worktrees, secret fences, dual-family diff critics, and a 5-gate verification harness (01 Worktree, 02 Secret Fence, 03 Test Suite, 04 Cross-Critic, 05 Twin Gate).
+- Outcome: Forces every patch through 5 explicit gates (01 Worktree, 02 Secret Fence, 03 Test Suite, 04 Cross-Critic, 05 Twin Gate). Breaches quarantine off main automatically, keeping production deployments reproducible and clean.
+- Specs: Core Runtime: 17,275 LOC Rust + Python | Agent Stack: Claude Code, MCP Servers | Release Gates: 5 deterministic gates | Isolation: Git Worktree + Dual-LLM DMZ
+- Invariant: A recorded statement doesn't itself authorize execution.
+- Invariant: Unverified patches stay quarantined in detached worktrees and never touch main without all 5 gates passing.
 
 ### 07 / Market Microstructure & Asset-DNA
-- 7-timeframe alignment (1m..1wk), Volume-Profile HVN/LVN, OBI, Stoikov Microprice, VPIN flow toxicity, Hawkes intensity, 51 Behavioral DNA profiles, 15,000 L2 ticks, 65,040 bars, and 30 Bayesian weights.
+- Summary: Multi-horizon liquidity and flow-toxicity engine combining 7-timeframe alignment (1m..1wk), Volume-Profile HVN/LVN pockets, Order-Book Imbalance, Avellaneda-Stoikov Microprice, VPIN flow toxicity, and Hawkes intensity with purged walk-forward Bayesian calibration.
+- Outcome: Evaluates 15,000 L2 ticks and 65,040 bars across 51 Behavioral DNA profiles under a 60/40 purged walk-forward split, halting emissions whenever VPIN or Hawkes intensity breaches threshold.
+- Specs: Asset Profiles: 51 Behavioral DNA | Tape & Bars: 15,000 L2 ticks / 65,040 bars | Macro Panel: 16 assets / 206 sources | Live Weights: 30 Bayesian (60/40)
+- Invariant: 60/40 purged walk-forward validation enforces a 3-bar purge gap between train and out-of-sample evaluation.
+- Invariant: 3-horizon counterfactual post-exit autopsies update 30 Bayesian weights across 51 per-asset profiles.
 
 ### 08 / AmirFlow Bilingual Voice Capsule
-- <9 MB native Rust + Tauri v2 bilingual Arabic-English desktop voice engine (3.5 MB installer, 4.1 MB portable, 33 MB RAM, 31/31 Rust tests) pairing 10ms forced alignment with 21ms Windows 11 UIA hardware password-field refusal.
+- Summary: Sub-9 MB native Rust and Tauri v2 bilingual Arabic-English desktop voice engine pairing 10ms forced acoustic alignment with 21ms headless Windows 11 UIA injection and hardware password-field refusal.
+- Outcome: Ships as a 3.5 MB installer (4.1 MB portable, <9 MB cap, 33 MB idle RAM, 31/31 Rust tests) restoring exact Latin terms inside RTL text while refusing writes in 21ms whenever Windows 11 UIA flags IsPassword=true.
+- Specs: Footprint: 3.5 MB / 4.1 MB (<9 MB) | Idle RAM: 33 MB | Alignment / UIA: 10ms / 21ms | Rust Suite: 31/31 pass
+- Invariant: 10ms forced alignment restores Latin engineering terms inside Egyptian Arabic RTL flow.
+- Invariant: 21ms headless Windows 11 UIA guard blocks writes on IsPassword=true fields with zero mouse hijacking.
 
 ### 09 / API-Forensics & Multi-Pool Router
-- 282 probes across 35 fingerprints checking thinking.signature mutations (HTTP 400 expected), DSML leak scans, and max_tokens=5 billing clamps.
+- Summary: Six-probe cryptographic verifier and multi-pool router executing 282 probes across 35 fingerprints, checking thinking.signature mutations (HTTP 400 expected), internal DSML wire leaks, and max_tokens=5 billing clamps.
+- Outcome: Runs 282 tamper probes across 35 fingerprints, quarantining any route that returns HTTP 200 on a mutated signature byte, leaks wire delimiters, or fails max_tokens=5 clamping.
+- Specs: Probe Suite: 282 probes / 35 fingerprints | Signature Gate: HTTP 400 on mutated byte | Wire Scan: 0 DSML / tool_call leaks | Token Clamp: max_tokens=5 <= 25 billed
+- Invariant: Flips middle byte ('A'/'B') of thinking.signature and quarantines any upstream returning HTTP 200 OK.
+- Invariant: Detects raw tool-wire stream leaks and reasoning budget starvation before pool routing.
 
 ### 10 / Motion & Voice-Diff Studio
-- Frame-locked 60fps render pipeline with HarfBuzz Arabic shaping, optical-flow dissection, Playwright frame seeking, 48kHz stereo foley, and edit-diff voice memory (153 voice rules from 66 edit diffs, 178 visual rules across 150 audits).
+- Summary: Frame-locked 60fps render pipeline combining optical-flow dissection, Playwright frame seeking, 48kHz procedural stereo foley, HarfBuzz Arabic shaping, and edit-diff voice memory distilled from real founder rewrites.
+- Outcome: Renders frame-locked 60fps assets with HarfBuzz Arabic contour geometry, 48kHz procedural audio, 153 voice rules mined from 66 edit diffs, and 178 visual rules across 150 design audits.
+- Specs: Motion Engine: 60fps GSAP + Playwright | Audio Render: 48kHz procedural foley | Voice Memory: 153 rules / 66 edit diffs | Visual Memory: 178 rules / 150 audits
+- Invariant: Frame-locked seeking and HarfBuzz Arabic shaping render cursive contours cleanly with zero broken joins.
+- Invariant: Compounding memory distills 153 voice rules from 66 founder edit diffs and 178 visual rules across 150 audits.
 
-## 3. Engineering Primitives
-- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour table welded across a dy/dx == 0 horizontal baseline rail, rendered as 1 closed SVG path with 0 U+0640 tatweel.
-- Agent-Native Markdown & WebMCP: Edge-negotiated Markdown plus read-only tools registered on navigator.modelContext (with document.modelContext fallback).
+## 3. Engineering Primitives & Executable Source Proofs
 
-## 4. WebMCP Read-Only Tools (navigator.modelContext)
-- get_principal_systems_dossier
-- simulate_deterministic_audit_gate
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour table welded across a dy/dx == 0 horizontal baseline rail, rendered as 1 closed SVG path with 0 U+0640 tatweel. Source: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/extract-bayan-kashida.py
+- Static Agent Mirrors & WebMCP: Static files served directly on GitHub Pages (/llms.txt, /index.md, /llms-full.txt, /agents.json) plus read-only tools registered on navigator.modelContext (document.modelContext fallback).
+- Deterministic Solvers: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/instruments.ts
+- WebMCP Tool Contracts: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/webmcp.ts
+- Sub-Pixel QA Harness: https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/verify_portfolio_qa.py
+
+## 4. Terminal Fetch & WebMCP Read-Only Tools
+
+- curl -fsSL __SITE_URL__/llms.txt
+- curl -fsSL __SITE_URL__/index.md
+- curl -fsSL __SITE_URL__/llms-full.txt
+- Tool: get_principal_systems_dossier
+- Tool: simulate_deterministic_audit_gate

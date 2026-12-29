@@ -4,10 +4,15 @@ import { IconArrowRight } from "./Icons";
 
 interface SystemsIndexProps {
   soundEnabled: boolean;
-  onOpenNotes: (id: SystemId) => void;
+  activeSheet: SystemId | null;
+  onOpenNotes: (id: SystemId, triggerEl?: HTMLElement | null) => void;
 }
 
-export function SystemsIndex({ soundEnabled, onOpenNotes }: SystemsIndexProps) {
+export function SystemsIndex({
+  soundEnabled,
+  activeSheet,
+  onOpenNotes,
+}: SystemsIndexProps) {
   return (
     <section id="systems-index" aria-labelledby="index-heading" className="mt-14">
       <div className="mb-4 flex items-baseline justify-between gap-4">
@@ -28,9 +33,12 @@ export function SystemsIndex({ soundEnabled, onOpenNotes }: SystemsIndexProps) {
             id={sys.domId}
             type="button"
             data-testid={`index-row-${sys.id}`}
-            onClick={() => {
+            aria-expanded={activeSheet === sys.id}
+            aria-controls={`engineering-sheet-${sys.id}`}
+            aria-haspopup="dialog"
+            onClick={(e) => {
               playMechanicalTick("snap", soundEnabled);
-              onOpenNotes(sys.id);
+              onOpenNotes(sys.id, e.currentTarget);
             }}
             className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 px-2 py-4 text-left transition-colors duration-150 hover:bg-[var(--bg-surface)]/70 sm:gap-5 sm:px-3"
           >

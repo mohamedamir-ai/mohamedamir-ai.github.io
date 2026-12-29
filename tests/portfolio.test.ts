@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
-import { onRequest } from "../functions/_middleware";
 import { playMechanicalTick } from "../src/lib/audioFoley";
 import {
   AMIRFLOW_METRICS,
@@ -24,16 +23,20 @@ import {
 } from "../src/lib/instruments";
 import { buildBayanKashidaSvg } from "../src/lib/kashida";
 import {
+  buildAgentsManifest,
   estimateMarkdownTokens,
+  renderAgentsJson,
+  renderLlmsFullTxt,
+  renderLlmsTxt,
   renderPortfolioMarkdown,
-  shouldServeMarkdown,
 } from "../src/lib/markdownMirrors";
 import { stepSpring } from "../src/lib/motion";
 import { buildSchemaGraph } from "../src/lib/schemaGraph";
 import {
-  CONTENT_SIGNAL_HEADER,
+  CANONICAL_LOCATION,
   PRINCIPAL_PROFILE,
   SITE_URL,
+  SUPPORTED_ERPS,
 } from "../src/lib/siteConfig";
 import {
   BENTO_SYSTEMS,
@@ -42,6 +45,7 @@ import {
 } from "../src/lib/systemsRegistry";
 import {
   executeGetPrincipalSystemsDossier,
+  executeSimulateDeterministicAuditGate,
   registerPortfolioWebMcpTools,
 } from "../src/lib/webmcp";
 
@@ -112,6 +116,12 @@ const PURGED_PATTERNS: readonly { label: string; regex: RegExp }[] = [
   { label: "Make.com", regex: /make\.com/i },
   { label: "Custom Claude Skills", regex: /custom claude skills/i },
   { label: "Three small studies", regex: /three small studies/i },
+  { label: "Dynamics 365", regex: /dynamics\s*365/i },
+  { label: "Business Central", regex: /business\s+central/i },
+  { label: "8-gate Auto-Forge", regex: /8[-\s]gate/i },
+  { label: "Accept text/markdown curl", regex: /accept:\s*text\/markdown/i },
+  { label: "markdownNegotiation claim", regex: /markdownnegotiation/i },
+  { label: "Edge-negotiated claim", regex: /edge[-\s]negotiated|edge\s+markdown/i },
 ];
 
 function walkFiles(dir: string, exts: string[]): string[] {
@@ -233,21 +243,97 @@ describe("Spring physics, Edge Markdown & WebMCP", () => {
     expect(state.value).toBe(7548);
   });
 
-  it("serves Markdown with Vary: Accept and Content-Signal when requested", async () => {
-    const mdReq = new Request("https://mohamedamir-ai.github.io/", {
-      headers: { Accept: "text/markdown, text/html;q=0.8" },
+  it("maintains byte-for-byte 7-surface single-source parity across static mirrors, JSON-LD, WebMCP, index.html, and README", () => {
+    const publicLlms = fs.readFileSync(path.join(ROOT, "public/llms.txt"), "utf8");
+    const publicLlmsFull = fs.readFileSync(path.join(ROOT, "public/llms-full.txt"), "utf8");
+    const publicAgents = fs.readFileSync(path.join(ROOT, "public/agents.json"), "utf8");
+    expect(publicLlms).toBe(renderLlmsTxt("__SITE_URL__"));
+    expect(publicLlmsFull).toBe(renderLlmsFullTxt("__SITE_URL__"));
+    expect(publicAgents).toBe(renderAgentsJson("__SITE_URL__"));
+
+    const llms = renderLlmsTxt(SITE_URL);
+    const llmsFull = renderLlmsFullTxt(SITE_URL);
+    const md = renderPortfolioMarkdown(SITE_URL);
+    const agents = renderAgentsJson(SITE_URL);
+    const schemaStr = JSON.stringify(buildSchemaGraph(SITE_URL));
+    const dossierStr = JSON.stringify(executeGetPrincipalSystemsDossier());
+    const htmlStr = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+    const readmeStr = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+
+    expect(estimateMarkdownTokens(md)).toBeLessThan(2200);
+
+    const allSurfaces: readonly [string, string][] = [
+      ["llms.txt", llms],
+      ["llms-full.txt", llmsFull],
+      ["index.md", md],
+      ["agents.json", agents],
+      ["schemaGraph", schemaStr],
+      ["webmcpDossier", dossierStr],
+      ["index.html", htmlStr],
+      ["README.md", readmeStr],
+    ];
+
+    for (const [name, content] of allSurfaces) {
+      expect(content, `${name} missing canonical location`).toContain(CANONICAL_LOCATION);
+      if (name !== "index.html") {
+        for (const erp of SUPPORTED_ERPS) {
+          expect(content, `${name} missing ERP ${erp}`).toContain(erp);
+        }
+        for (const gate of [
+          "01 Worktree",
+          "02 Secret Fence",
+          "03 Test Suite",
+          "04 Cross-Critic",
+          "05 Twin Gate",
+        ]) {
+          expect(content, `${name} missing gate ${gate}`).toContain(gate);
+        }
+      }
+      const lower = content.toLowerCase();
+      expect(lower, `${name} leaked dynamics`).not.toContain("dynamics");
+      expect(lower, `${name} leaked business central`).not.toContain("business central");
+      expect(lower, `${name} leaked 8-gate`).not.toContain("8-gate");
+      expect(lower, `${name} leaked 8 gate`).not.toContain("8 gate");
+      expect(lower, `${name} leaked Accept: text/markdown`).not.toContain("accept: text/markdown");
+      expect(lower, `${name} leaked markdownNegotiation`).not.toContain("markdownnegotiation");
+      expect(lower, `${name} leaked edge-negotiated`).not.toContain("edge-negotiated");
+    }
+
+    // Check honest static curl commands
+    for (const [name, content] of [
+      ["llms.txt", llms],
+      ["llms-full.txt", llmsFull],
+      ["index.md", md],
+      ["agents.json", agents],
+      ["README.md", readmeStr],
+    ] as const) {
+      expect(content, `${name} missing curl -fsSL`).toContain(`curl -fsSL ${SITE_URL}/llms.txt`);
+    }
+
+    // Check WebMCP CupelX simulator output carries all 4 canonical ERPs and challenge URL
+    const cupelxOut = executeSimulateDeterministicAuditGate({
+      system: "cupelx",
+      track: "freight",
+      stage: 2,
     });
-    expect(shouldServeMarkdown(mdReq)).toBe(true);
-    const res = await onRequest({
-      request: mdReq,
-      next: async () => new Response("<html></html>", { headers: { "Content-Type": "text/html" } }),
-    });
-    expect(res.status).toBe(200);
-    expect(res.headers.get("Content-Type")).toContain("text/markdown");
-    expect(res.headers.get("Vary")).toContain("Accept");
-    expect(res.headers.get("Content-Signal")).toBe(CONTENT_SIGNAL_HEADER);
-    const body = await res.text();
-    expect(estimateMarkdownTokens(body)).toBeLessThan(2200);
+    expect(cupelxOut["supportedErps"]).toEqual([...SUPPORTED_ERPS]);
+    expect(cupelxOut["location"]).toBe(CANONICAL_LOCATION);
+    expect(cupelxOut["liveAuditUrl"]).toBe(PRINCIPAL_PROFILE.cupelxChallengeUrl);
+
+    // Check dist/ parity when built
+    const distDir = path.join(ROOT, "dist");
+    if (fs.existsSync(distDir)) {
+      expect(fs.readFileSync(path.join(distDir, "llms.txt"), "utf8")).toBe(llms);
+      expect(fs.readFileSync(path.join(distDir, "llms-full.txt"), "utf8")).toBe(llmsFull);
+      expect(fs.readFileSync(path.join(distDir, "index.md"), "utf8")).toBe(md);
+      expect(fs.readFileSync(path.join(distDir, "agents.json"), "utf8")).toBe(agents);
+    }
+
+    const manifest = buildAgentsManifest(SITE_URL);
+    expect(manifest.supportedErps).toEqual([...SUPPORTED_ERPS]);
+    expect(manifest.autoForgeGates).toHaveLength(5);
+    expect("markdownNegotiation" in manifest).toBe(false);
+    expect("contentSignal" in manifest).toBe(false);
   });
 
   it("registers 2 read-only tools via navigator.modelContext and document.modelContext", () => {

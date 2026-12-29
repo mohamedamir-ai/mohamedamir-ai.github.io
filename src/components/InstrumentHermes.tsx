@@ -6,7 +6,8 @@ import { SYSTEM_BY_ID } from "../lib/systemsRegistry";
 interface InstrumentHermesProps {
   soundEnabled: boolean;
   theme: "light" | "dark";
-  onOpenNotes: () => void;
+  notesOpen: boolean;
+  onOpenNotes: (triggerEl?: HTMLElement | null) => void;
 }
 
 const SCENARIOS: readonly { key: HermesScenario; label: string }[] = [
@@ -18,6 +19,7 @@ const SCENARIOS: readonly { key: HermesScenario; label: string }[] = [
 export function InstrumentHermes({
   soundEnabled,
   theme,
+  notesOpen,
   onOpenNotes,
 }: InstrumentHermesProps) {
   const [scenario, setScenario] = useState<HermesScenario>("qualified");
@@ -64,13 +66,19 @@ export function InstrumentHermes({
         </div>
 
         <div className="my-2 space-y-2.5">
-          <div className="flex flex-wrap gap-1.5">
+          <div
+            className="flex flex-wrap gap-1.5"
+            role="tablist"
+            aria-label="Hermes qualification scenarios"
+          >
             {SCENARIOS.map((item) => {
               const active = scenario === item.key;
               return (
                 <button
                   key={item.key}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   data-testid={`hermes-btn-${item.key}`}
                   onClick={() => {
                     playMechanicalTick(item.key === "qualified" ? "snap" : "veto", soundEnabled);
@@ -99,13 +107,17 @@ export function InstrumentHermes({
                 : "border-white/10 bg-[#0d1015]"
             }`}
           >
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2">
-              <div className="min-w-0 overflow-hidden truncate text-xs font-semibold">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+              <div
+                data-testid="hermes-company-name"
+                className="min-w-0 text-xs font-semibold leading-snug"
+              >
                 {state.companySample}
               </div>
               <div
+                data-testid="hermes-staff-count"
                 data-numeric-readout="true"
-                className={`font-mono text-[11px] tabular-nums ${
+                className={`shrink-0 whitespace-nowrap font-mono text-[11px] tabular-nums ${
                   isLight ? "text-[#4b505a]" : "text-[#a5abb8]"
                 }`}
               >
@@ -122,7 +134,7 @@ export function InstrumentHermes({
                 Score {state.signalScore}/100
               </span>
             </div>
-            <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-current/10 pt-2 font-mono text-[11px]">
+            <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-current/10 pt-2 font-mono text-[11px] md:grid-cols-1 lg:grid-cols-2">
               <div>
                 <div className={`text-[10px] ${isLight ? "text-[#5d626e]" : "text-[#8d94a2]"}`}>
                   GCC Scope (USD / SAR)
@@ -137,7 +149,7 @@ export function InstrumentHermes({
                     : "Hold ($0)"}
                 </div>
               </div>
-              <div className="text-right">
+              <div className="text-right md:text-left lg:text-right">
                 <div className={`text-[10px] ${isLight ? "text-[#5d626e]" : "text-[#8d94a2]"}`}>
                   Output
                 </div>
@@ -173,9 +185,13 @@ export function InstrumentHermes({
 
         <button
           type="button"
-          onClick={() => {
+          data-testid="field-notes-hermes"
+          aria-expanded={notesOpen}
+          aria-controls="engineering-sheet-hermes"
+          aria-haspopup="dialog"
+          onClick={(e) => {
             playMechanicalTick("snap", soundEnabled);
-            onOpenNotes();
+            onOpenNotes(e.currentTarget);
           }}
           className="spring-btn inline-flex min-h-[36px] shrink-0 items-center rounded-full border border-[var(--border-hairline)] bg-transparent px-3.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
         >

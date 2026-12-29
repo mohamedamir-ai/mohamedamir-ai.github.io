@@ -18,14 +18,14 @@ interface FloatingDockProps {
   onToggleTheme: () => void;
   onToggleViewMode: () => void;
   onToggleSound: () => void;
-  onOpenPalette: () => void;
+  onOpenPalette: (triggerEl?: HTMLElement | null) => void;
   onJumpSection: (id: string) => void;
 }
 
 const SECTION_PILLS: readonly { id: string; label: string; aria: string }[] = [
   { id: "work-section", label: "Work", aria: "Jump to Selected Systems" },
   { id: "systems-index", label: "Index", aria: "Jump to Systems and Research Index" },
-  { id: "primitives", label: "Protocols", aria: "Jump to Engineering Primitives" },
+  { id: "primitives", label: "Primitives", aria: "Jump to Engineering Primitives" },
 ];
 
 export function FloatingDock({
@@ -41,6 +41,10 @@ export function FloatingDock({
   onJumpSection,
 }: FloatingDockProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [retracted, setRetracted] = useState(true);
+  const [keyboardFocused, setKeyboardFocused] = useState(false);
+  const lastScrollYRef = useRef(0);
+  const hasScrolledRef = useRef(false);
   const navRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -53,6 +57,49 @@ export function FloatingDock({
     }
   }, [hidden]);
 
+  useEffect(() => {
+    hasScrolledRef.current = false;
+    setRetracted(true);
+    lastScrollYRef.current = typeof window !== "undefined" ? window.scrollY : 0;
+  }, [viewMode]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    lastScrollYRef.current = window.scrollY;
+    const syncScroll = () => {
+      const y = window.scrollY;
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      const delta = y - lastScrollYRef.current;
+      const nearTop = y < 60;
+      const atBottom = maxScroll > 120 && y >= maxScroll - 24;
+
+      if (y > 100) {
+        hasScrolledRef.current = true;
+      }
+
+      if (atBottom) {
+        setRetracted(false);
+      } else if (y > 100 && delta > 4) {
+        setRetracted(true);
+      } else if (delta < -8) {
+        setRetracted(false);
+      } else if (nearTop) {
+        setRetracted(!hasScrolledRef.current);
+      }
+      lastScrollYRef.current = y;
+    };
+
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    window.addEventListener("resize", syncScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", syncScroll);
+      window.removeEventListener("resize", syncScroll);
+    };
+  }, []);
+
   const scaleForIdx = (idx: number) => {
     if (hoveredIdx === null) return "scale(1)";
     const dist = Math.abs(hoveredIdx - idx);
@@ -61,15 +108,30 @@ export function FloatingDock({
     return "scale(1)";
   };
 
+  const offscreen = hidden || (retracted && !keyboardFocused);
+
   return (
     <nav
       ref={navRef}
       data-testid="floating-dock"
+      data-dock-retracted={offscreen ? "true" : "false"}
       aria-label="Gallery quick dock"
       aria-hidden={hidden}
       onMouseLeave={() => setHoveredIdx(null)}
-      className={`fixed bottom-3 left-1/2 z-40 max-w-[calc(100vw-16px)] -translate-x-1/2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-1 shadow-lg backdrop-blur-md transition-[opacity,transform] duration-200 ease-[var(--spring-ease)] sm:p-1.5 ${
-        hidden ? "pointer-events-none translate-y-3 opacity-0" : "pointer-events-auto translate-y-0 opacity-100"
+      onFocus={(e) => {
+        if (e.target instanceof HTMLElement && e.target.matches(":focus-visible")) {
+          setKeyboardFocused(true);
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setKeyboardFocused(false);
+        }
+      }}
+      className={`dock-shell fixed bottom-3 left-1/2 z-40 max-w-[calc(100vw-16px)] -translate-x-1/2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-1 shadow-lg backdrop-blur-md transition-[opacity,transform] duration-200 ease-[var(--spring-ease)] sm:p-1.5 ${
+        offscreen
+          ? "pointer-events-none translate-y-[calc(100%+24px)] opacity-0"
+          : "pointer-events-auto translate-y-0 opacity-100"
       }`}
     >
       <div className="flex items-center gap-0.5 sm:gap-1.5">
@@ -80,10 +142,21 @@ export function FloatingDock({
               <button
                 key={sec.id}
                 type="button"
+                data-testid={`dock-jump-${sec.id}`}
+                aria-current={isActive ? "location" : undefined}
                 onMouseEnter={() => setHoveredIdx(idx)}
                 style={{ transform: scaleForIdx(idx) }}
-                onClick={() => {
+                onClick={(e) => {
                   playMechanicalTick("click", soundEnabled);
+                  e.currentTarget.blur();
+                  setKeyboardFocused(false);
+                  const targetEl = document.getElementById(sec.id);
+                  if (
+                    targetEl &&
+                    targetEl.getBoundingClientRect().top + window.scrollY > window.scrollY + 100
+                  ) {
+                    setRetracted(true);
+                  }
                   onJumpSection(sec.id);
                 }}
                 className={`inline-flex h-[32px] items-center justify-center rounded-full border px-1.5 font-mono text-[10.5px] font-semibold transition-all duration-200 ease-[var(--spring-ease)] sm:h-[38px] sm:px-3 sm:text-xs ${
@@ -104,11 +177,12 @@ export function FloatingDock({
         <div className="flex items-center gap-0.5 sm:gap-1">
           <button
             type="button"
+            data-testid="dock-palette-btn"
             onMouseEnter={() => setHoveredIdx(3)}
             style={{ transform: scaleForIdx(3) }}
-            onClick={() => {
+            onClick={(e) => {
               playMechanicalTick("click", soundEnabled);
-              onOpenPalette();
+              onOpenPalette(e.currentTarget);
             }}
             aria-label="Open command palette (Ctrl+K)"
             title="Command palette (Ctrl+K)"
@@ -147,7 +221,7 @@ export function FloatingDock({
               playMechanicalTick("click", soundEnabled);
               onToggleTheme();
             }}
-            aria-label={theme === "dark" ? "Switch to Light mode" : "Switch to Dark mode"}
+            aria-label={theme === "dark" ? "Quick dock: Light mode" : "Quick dock: Dark mode"}
             title={theme === "dark" ? "Light mode" : "Dark mode"}
             className="inline-flex h-[32px] w-[28px] items-center justify-center rounded-full border border-transparent bg-[var(--bg-well)] text-[var(--ink-primary)] transition-all duration-200 ease-[var(--spring-ease)] hover:border-[var(--border-strong)] sm:h-[38px] sm:w-[38px]"
           >

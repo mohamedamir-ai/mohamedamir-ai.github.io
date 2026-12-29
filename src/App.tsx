@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ContactSection } from "./components/ContactSection";
 import { CommandPalette } from "./components/CommandPalette";
 import { CraftExplorations } from "./components/CraftExplorations";
@@ -8,6 +8,8 @@ import {
   IconArrowUpRight,
   IconCodeFile,
   IconCopy,
+  IconMoon,
+  IconSun,
 } from "./components/Icons";
 import { InstrumentCupelX } from "./components/InstrumentCupelX";
 import { InstrumentForge } from "./components/InstrumentForge";
@@ -18,7 +20,7 @@ import { InstrumentMocx } from "./components/InstrumentMocx";
 import { SystemsIndex } from "./components/SystemsIndex";
 import { playMechanicalTick } from "./lib/audioFoley";
 import { estimateMarkdownTokens, renderPortfolioMarkdown } from "./lib/markdownMirrors";
-import { PRINCIPAL_PROFILE, SITE_URL } from "./lib/siteConfig";
+import { PRINCIPAL_PROFILE, SITE_URL, copyTextResilient } from "./lib/siteConfig";
 import { registerPortfolioWebMcpTools } from "./lib/webmcp";
 
 function resolveInitialTheme(): "light" | "dark" {
@@ -56,6 +58,8 @@ export function App() {
   const [copiedNotice, setCopiedNotice] = useState("");
   const [activeSection, setActiveSection] = useState("work-section");
   const [cairoTime, setCairoTime] = useState<string>(formatCairoClock);
+  const sheetOpenerRef = useRef<HTMLElement | null>(null);
+  const paletteOpenerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -104,7 +108,12 @@ export function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setPaletteOpen((prev) => !prev);
+        setPaletteOpen((prev) => {
+          if (!prev) {
+            paletteOpenerRef.current = document.activeElement as HTMLElement | null;
+          }
+          return !prev;
+        });
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -133,22 +142,34 @@ export function App() {
     });
   }, []);
 
+  const handleOpenSheet = useCallback((id: SheetProjectId, triggerEl?: HTMLElement | null) => {
+    sheetOpenerRef.current = triggerEl ?? (document.activeElement as HTMLElement | null);
+    setActiveSheet(id);
+  }, []);
+
+  const handleCloseSheet = useCallback(() => {
+    setActiveSheet(null);
+  }, []);
+
+  const handleOpenPalette = useCallback((triggerEl?: HTMLElement | null) => {
+    paletteOpenerRef.current = triggerEl ?? (document.activeElement as HTMLElement | null);
+    setPaletteOpen(true);
+  }, []);
+
+  const handleClosePalette = useCallback(() => {
+    setPaletteOpen(false);
+  }, []);
+
   const handleCopyText = useCallback(async (text: string, label: string): Promise<boolean> => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-        setCopiedNotice(`Copied ${label}`);
-        window.setTimeout(() => setCopiedNotice(""), 2400);
-        return true;
-      }
-      setCopiedNotice(`Clipboard unavailable for ${label}`);
-      window.setTimeout(() => setCopiedNotice(""), 3200);
-      return false;
-    } catch {
-      setCopiedNotice(`Copy failed for ${label}`);
-      window.setTimeout(() => setCopiedNotice(""), 3200);
-      return false;
+    const result = await copyTextResilient(text);
+    if (result === "copied") {
+      setCopiedNotice(`Copied ${label}`);
+      window.setTimeout(() => setCopiedNotice(""), 2400);
+      return true;
     }
+    setCopiedNotice(`Clipboard blocked for ${label}`);
+    window.setTimeout(() => setCopiedNotice(""), 3200);
+    return false;
   }, []);
 
   const handleJumpSection = useCallback(
@@ -170,7 +191,7 @@ export function App() {
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <div className="mx-auto max-w-[1040px] px-4 sm:px-8">
-        <header aria-labelledby="hero-title" className="pt-8 pb-6 sm:pt-10 sm:pb-7">
+        <header aria-labelledby="hero-title" className="pt-5 pb-4 sm:pt-7 sm:pb-5">
           <div className="flex items-center gap-3.5">
             <div className="h-[60px] w-[60px] shrink-0 overflow-hidden rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] p-[2px] shadow-xs">
               <img
@@ -193,8 +214,8 @@ export function App() {
                 <span>{PRINCIPAL_PROFILE.role}</span>
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-2 font-mono text-[11px] text-[var(--ink-secondary)]">
-                <span>{PRINCIPAL_PROFILE.regionLine}</span>
-                <span className="hidden sm:inline" aria-hidden="true">·</span>
+                <span>{PRINCIPAL_PROFILE.location}</span>
+                <span className="hidden sm:inline" aria-hidden="true">|</span>
                 <bdi dir="ltr" data-numeric-readout="true" className="whitespace-nowrap tabular-nums">
                   {cairoTime} EET
                 </bdi>
@@ -202,7 +223,7 @@ export function App() {
             </div>
           </div>
 
-          <p className="mt-4 mb-0 max-w-[26ch] text-[26px] font-semibold leading-[1.14] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[36px]">
+          <p className="mt-3 mb-0 max-w-[26ch] text-[26px] font-semibold leading-[1.14] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[36px]">
             Production AI systems built with{" "}
             <span className="font-display italic font-semibold">deterministic gates</span> and
             measured outcomes.
@@ -210,14 +231,14 @@ export function App() {
 
           <p
             data-intro-copy="true"
-            className="mt-2.5 mb-0 max-w-[64ch] text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[15px]"
+            className="mt-2 mb-0 max-w-[64ch] text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[15px]"
           >
             Shipping financial compliance engines, sovereign optimizers, outbound GTM systems, and
             executive BI across GCC, Europe, and US teams using Python, TypeScript, Rust, FastAPI,
             PostgreSQL, n8n, Claude Code, and MCP servers.
           </p>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <a
               href={`mailto:${PRINCIPAL_PROFILE.email}`}
               onClick={() => playMechanicalTick("click", soundEnabled)}
@@ -267,6 +288,20 @@ export function App() {
               <span>LinkedIn</span>
               <IconArrowUpRight className="h-3 w-3" />
             </a>
+            <button
+              type="button"
+              data-testid="hero-theme-toggle"
+              aria-pressed={theme === "dark"}
+              aria-label={theme === "dark" ? "Switch to Light mode" : "Switch to Dark mode"}
+              onClick={() => {
+                playMechanicalTick("click", soundEnabled);
+                handleToggleTheme();
+              }}
+              className="spring-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-well)] px-3.5 font-mono text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+            >
+              {theme === "dark" ? <IconSun className="h-3.5 w-3.5" /> : <IconMoon className="h-3.5 w-3.5" />}
+              <span>{theme === "dark" ? "Light" : "Dark"}</span>
+            </button>
           </div>
         </header>
 
@@ -282,10 +317,10 @@ export function App() {
                     data-numeric-readout="true"
                     className="font-mono text-xs font-medium uppercase tracking-wider text-[var(--ink-primary)] tabular-nums"
                   >
-                    Edge Markdown Representation ({markdownTokens} tokens)
+                    Static Markdown Dossier ({markdownTokens} tokens)
                   </div>
                   <div className="mt-1 font-mono text-[11px] text-[var(--ink-secondary)]">
-                    curl -H &quot;Accept: text/markdown&quot; {SITE_URL}/
+                    curl -fsSL {SITE_URL}/index.md
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -320,7 +355,7 @@ export function App() {
           ) : (
             <>
               <section id="work-section" aria-labelledby="work-heading">
-                <div className="mb-4 flex items-baseline justify-between gap-4">
+                <div className="mb-3 flex items-baseline justify-between gap-4">
                   <h2
                     id="work-heading"
                     className="m-0 text-xl font-semibold tracking-[-0.02em] text-[var(--ink-primary)]"
@@ -339,7 +374,8 @@ export function App() {
                     <div className="flex w-full [&>article]:w-full">
                       <InstrumentCupelX
                         soundEnabled={soundEnabled}
-                        onOpenNotes={() => setActiveSheet("cupelx")}
+                        notesOpen={activeSheet === "cupelx"}
+                        onOpenNotes={(el) => handleOpenSheet("cupelx", el)}
                       />
                     </div>
                   </div>
@@ -348,7 +384,8 @@ export function App() {
                       <InstrumentMansoub
                         soundEnabled={soundEnabled}
                         theme={theme}
-                        onOpenNotes={() => setActiveSheet("mansoub")}
+                        notesOpen={activeSheet === "mansoub"}
+                        onOpenNotes={(el) => handleOpenSheet("mansoub", el)}
                       />
                     </div>
                   </div>
@@ -357,7 +394,8 @@ export function App() {
                       <InstrumentHermes
                         soundEnabled={soundEnabled}
                         theme={theme}
-                        onOpenNotes={() => setActiveSheet("hermes")}
+                        notesOpen={activeSheet === "hermes"}
+                        onOpenNotes={(el) => handleOpenSheet("hermes", el)}
                       />
                     </div>
                   </div>
@@ -365,7 +403,8 @@ export function App() {
                     <div className="flex w-full [&>article]:w-full">
                       <InstrumentKamavi
                         soundEnabled={soundEnabled}
-                        onOpenNotes={() => setActiveSheet("kamavi")}
+                        notesOpen={activeSheet === "kamavi"}
+                        onOpenNotes={(el) => handleOpenSheet("kamavi", el)}
                       />
                     </div>
                   </div>
@@ -374,7 +413,8 @@ export function App() {
                       <InstrumentMocx
                         soundEnabled={soundEnabled}
                         theme={theme}
-                        onOpenNotes={() => setActiveSheet("mocx")}
+                        notesOpen={activeSheet === "mocx"}
+                        onOpenNotes={(el) => handleOpenSheet("mocx", el)}
                       />
                     </div>
                   </div>
@@ -382,7 +422,8 @@ export function App() {
                     <div className="flex w-full [&>article]:w-full">
                       <InstrumentForge
                         soundEnabled={soundEnabled}
-                        onOpenNotes={() => setActiveSheet("forge")}
+                        notesOpen={activeSheet === "forge"}
+                        onOpenNotes={(el) => handleOpenSheet("forge", el)}
                       />
                     </div>
                   </div>
@@ -391,7 +432,8 @@ export function App() {
 
               <SystemsIndex
                 soundEnabled={soundEnabled}
-                onOpenNotes={(id) => setActiveSheet(id)}
+                activeSheet={activeSheet}
+                onOpenNotes={handleOpenSheet}
               />
 
               <CraftExplorations
@@ -404,7 +446,7 @@ export function App() {
                 onCopyCurl={() => {
                   playMechanicalTick("click", soundEnabled);
                   return handleCopyText(
-                    `curl -H "Accept: text/markdown" ${SITE_URL}/`,
+                    `curl -fsSL ${SITE_URL}/llms.txt`,
                     "curl command",
                   );
                 }}
@@ -415,10 +457,10 @@ export function App() {
           )}
         </main>
 
-        <footer className="mt-14 border-t border-[var(--border-hairline)] pt-6 pb-24">
+        <footer className="mt-14 border-t border-[var(--border-hairline)] pt-6 pb-[calc(128px+env(safe-area-inset-bottom,0px))]">
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--ink-secondary)]">
             <span className="font-medium text-[var(--ink-primary)]">
-              {PRINCIPAL_PROFILE.name} · Cairo
+              {PRINCIPAL_PROFILE.name} | {PRINCIPAL_PROFILE.location}
             </span>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px]">
@@ -480,25 +522,27 @@ export function App() {
         onToggleTheme={handleToggleTheme}
         onToggleViewMode={handleToggleViewMode}
         onToggleSound={handleToggleSound}
-        onOpenPalette={() => setPaletteOpen(true)}
+        onOpenPalette={handleOpenPalette}
         onJumpSection={handleJumpSection}
       />
 
       <EngineeringSheet
         project={activeSheet}
+        openerRef={sheetOpenerRef}
         paletteOpen={paletteOpen}
         soundEnabled={soundEnabled}
-        onClose={() => setActiveSheet(null)}
+        onClose={handleCloseSheet}
       />
 
       <CommandPalette
         open={paletteOpen}
+        openerRef={paletteOpenerRef}
         theme={theme}
         viewMode={viewMode}
         soundEnabled={soundEnabled}
-        onClose={() => setPaletteOpen(false)}
+        onClose={handleClosePalette}
         onJumpSection={handleJumpSection}
-        onOpenSheet={(p) => setActiveSheet(p)}
+        onOpenSheet={handleOpenSheet}
         onToggleTheme={handleToggleTheme}
         onToggleViewMode={handleToggleViewMode}
         onToggleSound={handleToggleSound}

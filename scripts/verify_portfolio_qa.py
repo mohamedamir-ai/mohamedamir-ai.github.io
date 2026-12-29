@@ -88,7 +88,18 @@ FORBIDDEN_TEXT = [
     "custom claude skills",
     "three small studies",
     "wispr",
+    "dynamics 365",
+    "business central",
+    "8-gate",
+    "8 gate",
+    "accept: text/markdown",
+    "markdownnegotiation",
+    "edge-negotiated",
+    "edge markdown",
 ]
+
+CANONICAL_LOCATION = "Cairo, Egypt (UTC+2) | GCC (Dubai / Riyadh) | EU & US Overlap"
+CANONICAL_ERPS = ["Odoo", "SAP Business One", "Oracle NetSuite", "QuickBooks Online"]
 
 PDF_FILES = [
     "Mohamed_Amir_ElMetwally_Systems_Proof_Dossier.pdf",
@@ -439,6 +450,12 @@ def main() -> int:
                     if dock_overflow:
                         failures.append(f"Floating dock clipped viewport at {label}-{theme}")
 
+                    # Assert dock starts retracted on clean initial fold (scrollY=0) before any scrolling
+                    if w in (1440, 375) and theme == "light":
+                        init_retracted = page.get_attribute('[data-testid="floating-dock"]', "data-dock-retracted")
+                        if init_retracted != "true":
+                            failures.append(f"Dock should start retracted at initial scrollY=0 at {w}px, got {init_retracted!r}")
+
                     out_png = QA_DIR / f"{label}-{theme}.png"
                     page.screenshot(path=str(out_png), full_page=True)
 
@@ -456,10 +473,118 @@ def main() -> int:
                         sim_ov = page.evaluate("() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })")
                         if sim_ov["sw"] > sim_ov["cw"]:
                             failures.append(f"Horizontal overflow in Audit Sim at {label}-{theme}: {sim_ov}")
+                        if w == 375:
+                            cupelx_clips = page.evaluate("""() => {
+                                return Array.from(document.querySelectorAll('[data-testid="cupelx-evidence-label"]')).filter(el => el.scrollWidth > el.clientWidth + 1).map(el => ({ text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth }));
+                            }""")
+                            if cupelx_clips:
+                                failures.append(f"CupelX Audit Sim evidence labels clipped at 375px-{theme}: {cupelx_clips}")
                         card.scroll_into_view_if_needed()
                         page.wait_for_timeout(150)
                         card.screenshot(path=str(CUPELX_DIR / f"cupelx-{w}-{theme}-sim.png"))
                         page.click('[data-testid="cupelx-mode-cinema"]')
+
+                    # Sensor: 375px Kamavi metric chips zero-clip
+                    if w == 375:
+                        kamavi_check = page.evaluate("""() => {
+                            const chips = Array.from(document.querySelectorAll('[data-testid="kamavi-metric-chip"]'));
+                            const clips = [];
+                            for (const chip of chips) {
+                                if (chip.scrollWidth > chip.clientWidth + 1) clips.push({ text: chip.innerText, sw: chip.scrollWidth, cw: chip.clientWidth });
+                                for (const child of chip.querySelectorAll('*')) {
+                                    if (child.scrollWidth > child.clientWidth + 1) clips.push({ text: child.textContent, sw: child.scrollWidth, cw: child.clientWidth });
+                                }
+                            }
+                            return { count: chips.length, text: document.querySelector('#work-kamavi')?.innerText || '', clips };
+                        }""")
+                        if kamavi_check["count"] != 3 or kamavi_check["clips"]:
+                            failures.append(f"Kamavi 375px chip clip check failed ({theme}): {kamavi_check}")
+                        for req_tok in ["Provisioning", "30s", "Manual Steps", "14 -> 1", "Handoff Errors", "-50%+"]:
+                            if req_tok not in kamavi_check["text"]:
+                                failures.append(f"Kamavi 375px missing token {req_tok!r} ({theme})")
+
+                    # Sensor: 768px Hermes zero-overlap between company name, staff count, header, and badge
+                    if w == 768:
+                        hermes_overlap = page.evaluate("""() => {
+                            const pairs = [
+                                ['[data-testid="hermes-company-name"]', '[data-testid="hermes-staff-count"]'],
+                                ['#work-hermes [data-bento-stage="hermes"] span.uppercase', '[data-testid="hermes-verdict-badge"]'],
+                            ];
+                            const hits = [];
+                            for (const [sa, sb] of pairs) {
+                                const a = document.querySelector(sa);
+                                const b = document.querySelector(sb);
+                                if (!a || !b) continue;
+                                const ra = a.getBoundingClientRect();
+                                const rb = b.getBoundingClientRect();
+                                const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+                                const oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+                                if (ox > 1 && oy > 1) hits.push({ sa, sb, ox, oy });
+                            }
+                            return hits;
+                        }""")
+                        if hermes_overlap:
+                            failures.append(f"Hermes 768px overlap detected ({theme}): {hermes_overlap}")
+
+                    # Sensor: Full FloatingDock scroll lifecycle + mid-scroll #primitives retract + bottom-scroll zero overlap (1440px & 375px)
+                    if w in (1440, 375) and theme == "light":
+                        page.evaluate("() => window.scrollTo({ top: 260, behavior: 'instant' })")
+                        page.wait_for_timeout(100)
+                        page.evaluate("() => window.scrollTo({ top: 200, behavior: 'instant' })")
+                        page.wait_for_timeout(250)
+                        reveal_up = page.get_attribute('[data-testid="floating-dock"]', "data-dock-retracted")
+                        if reveal_up != "false":
+                            failures.append(f"Dock did not reveal on upward scroll at {w}px, got {reveal_up!r}")
+
+                        page.click('[data-testid="dock-jump-primitives"]')
+                        page.wait_for_timeout(700)
+                        dock_mid = page.evaluate("""() => {
+                            const dock = document.querySelector('[data-testid="floating-dock"]');
+                            const retracted = dock?.getAttribute('data-dock-retracted');
+                            const targets = ['craft-open-md', 'craft-copy-md', 'webmcp-run-sample'];
+                            const hits = {};
+                            for (const tid of targets) {
+                                const el = document.querySelector(`[data-testid="${tid}"]`);
+                                if (!el) { hits[tid] = { ok: false, reason: 'missing' }; continue; }
+                                el.scrollIntoView({ block: 'center', behavior: 'instant' });
+                                const r = el.getBoundingClientRect();
+                                const hitEl = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                                const insideTarget = Boolean(hitEl && (hitEl === el || el.contains(hitEl)));
+                                const insideDock = Boolean(hitEl && dock && (hitEl === dock || dock.contains(hitEl)));
+                                hits[tid] = { ok: insideTarget && !insideDock, insideDock, hitTag: hitEl?.tagName || null };
+                            }
+                            return { retracted, hits };
+                        }""")
+                        if dock_mid["retracted"] != "true":
+                            failures.append(f"Dock did not auto-retract on jump to #primitives at {w}px: {dock_mid}")
+                        for tid, res in dock_mid["hits"].items():
+                            if not res["ok"]:
+                                failures.append(f"Dock/overlay blocked click on {tid} at {w}px: {res}")
+
+                        page.evaluate("() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })")
+                        page.wait_for_timeout(350)
+                        dock_bottom = page.evaluate("""() => {
+                            const dock = document.querySelector('[data-testid="floating-dock"]');
+                            if (!dock) return { ok: false, reason: 'missing_dock' };
+                            const retracted = dock.getAttribute('data-dock-retracted');
+                            const dr = dock.getBoundingClientRect();
+                            const overlaps = [];
+                            for (const el of document.querySelectorAll('#contact a, #contact button, footer a, footer button')) {
+                                const r = el.getBoundingClientRect();
+                                const ox = Math.min(dr.right, r.right) - Math.max(dr.left, r.left);
+                                const oy = Math.min(dr.bottom, r.bottom) - Math.max(dr.top, r.top);
+                                if (ox > 0 && oy > 0) overlaps.push({ text: el.textContent?.trim(), ox, oy });
+                            }
+                            return { ok: retracted === 'false' && overlaps.length === 0, retracted, overlaps };
+                        }""")
+                        if not dock_bottom["ok"]:
+                            failures.append(f"Bottom-scroll dock clearance failed at {w}px: {dock_bottom}")
+
+                        page.evaluate("() => window.scrollTo({ top: 0, behavior: 'instant' })")
+                        page.wait_for_timeout(250)
+                        top_after_scroll = page.get_attribute('[data-testid="floating-dock"]', "data-dock-retracted")
+                        if top_after_scroll != "false":
+                            failures.append(f"Dock did not stay revealed returning to top after scrolling at {w}px, got {top_after_scroll!r}")
 
                     if console_errs:
                         failures.append(f"Console errors at {label}-{theme}: {console_errs}")
@@ -673,40 +798,125 @@ def main() -> int:
             if "3/5" not in (page.text_content('[data-testid="forge-gate-badge"]') or ""):
                 failures.append("Auto-Forge badge did not drop to 3/5 on breach toggle")
 
-            # All 6 Bento Field notes drawers
-            for sec_id in ["#work-cupelx", "#work-mansoub", "#work-hermes", "#work-kamavi", "#work-mocx", "#work-forge"]:
-                page.locator(f"{sec_id} button", has_text="Field notes").click()
-                page.wait_for_selector('[data-testid="engineering-sheet"]', timeout=4000)
-                sheet_txt = page.text_content('[data-testid="engineering-sheet"]') or ""
+            # All 6 Bento Field notes drawers: aria-expanded + Enter + Escape focus restoration
+            for sys_id in ["cupelx", "mansoub", "hermes", "kamavi", "mocx", "forge"]:
+                trigger_sel = f'[data-testid="field-notes-{sys_id}"]'
+                trigger = page.locator(trigger_sel)
+                if trigger.get_attribute("aria-expanded") != "false":
+                    failures.append(f"Trigger {trigger_sel} expected aria-expanded='false' before open")
+                if trigger.get_attribute("aria-controls") != f"engineering-sheet-{sys_id}":
+                    failures.append(f"Trigger {trigger_sel} missing aria-controls='engineering-sheet-{sys_id}'")
+                trigger.focus()
+                page.keyboard.press("Enter")
+                page.wait_for_selector(f'#engineering-sheet-{sys_id}', timeout=4000)
+                if trigger.get_attribute("aria-expanded") != "true":
+                    failures.append(f"Trigger {trigger_sel} expected aria-expanded='true' while open")
+                sheet_txt = page.text_content(f'#engineering-sheet-{sys_id}') or ""
                 for marker in ["01 / Problem & Exposure", "02 / Bespoke Vector Topology", "03 / Deterministic Guardrails", "04 / Measured Production Outcome"]:
                     if marker not in sheet_txt:
-                        failures.append(f"Drawer for {sec_id} missing dossier section {marker!r}")
-                page.click('[data-testid="sheet-close-btn"]')
+                        failures.append(f"Drawer for {sys_id} missing dossier section {marker!r}")
+                if not page.locator(f'#engineering-sheet-{sys_id} [data-testid="sheet-source-proof"]').is_visible():
+                    failures.append(f"Drawer for {sys_id} missing clickable Engine Bay source proof link")
+                page.keyboard.press("Escape")
+                page.wait_for_selector(f'#engineering-sheet-{sys_id}', state="detached", timeout=4000)
+                if trigger.get_attribute("aria-expanded") != "false":
+                    failures.append(f"Trigger {trigger_sel} did not reset aria-expanded='false' after Escape")
+                focused_ok = page.evaluate(f"() => document.activeElement === document.querySelector('{trigger_sel}')")
+                if not focused_ok:
+                    failures.append(f"Focus did not return to {trigger_sel} after Escape")
 
-            # All 4 SystemsIndex rows
+            # Verify direct zero-login CupelX proof link on Card 01
+            live_audit_href = page.locator('[data-testid="cupelx-live-audit-link"]').get_attribute("href")
+            if live_audit_href != "https://cupelx.com/challenge":
+                failures.append(f"Expected CupelX live audit href='https://cupelx.com/challenge', got {live_audit_href!r}")
+
+            # Verify aria-selected tablists across Bento cards & forge-toggle aria-pressed
+            for tab_pair in [
+                ('[data-testid="hermes-btn-qualified"]', '[data-testid="hermes-btn-under_headcount"]'),
+                ('[data-testid="mocx-btn-sla"]', '[data-testid="mocx-btn-kpi"]'),
+                ('[data-testid="kamavi-stage-3"]', '[data-testid="kamavi-stage-0"]'),
+                ('[data-testid="forge-gate-worktree"]', '[data-testid="forge-gate-twin_gate"]'),
+                ('[data-testid="mansoub-preset-base"]', '[data-testid="mansoub-preset-severe"]'),
+            ]:
+                a_sel, b_sel = tab_pair
+                page.click(b_sel)
+                if page.locator(b_sel).get_attribute("aria-selected") != "true" or page.locator(a_sel).get_attribute("aria-selected") != "false":
+                    failures.append(f"Tablist aria-selected did not toggle for {tab_pair}")
+                page.click(a_sel)
+            if page.locator('[data-testid="forge-toggle"]').get_attribute("aria-pressed") is None:
+                failures.append("Auto-Forge standalone switch missing aria-pressed")
+
+            # All 4 SystemsIndex rows: aria-expanded + Enter + Escape focus restoration
             for idx_id in ["quant", "amirflow", "forensics", "studio"]:
-                page.click(f'[data-testid="index-row-{idx_id}"]')
-                page.wait_for_selector('[data-testid="engineering-sheet"]', timeout=4000)
-                page.click('[data-testid="sheet-close-btn"]')
+                row_sel = f'[data-testid="index-row-{idx_id}"]'
+                row_loc = page.locator(row_sel)
+                if row_loc.get_attribute("aria-expanded") != "false":
+                    failures.append(f"Index row {row_sel} expected aria-expanded='false' before open")
+                row_loc.focus()
+                page.keyboard.press("Enter")
+                page.wait_for_selector(f'#engineering-sheet-{idx_id}', timeout=4000)
+                if row_loc.get_attribute("aria-expanded") != "true":
+                    failures.append(f"Index row {row_sel} expected aria-expanded='true' while open")
+                page.keyboard.press("Escape")
+                page.wait_for_selector(f'#engineering-sheet-{idx_id}', state="detached", timeout=4000)
+                if row_loc.get_attribute("aria-expanded") != "false":
+                    failures.append(f"Index row {row_sel} did not reset aria-expanded='false'")
+                row_focus_ok = page.evaluate(f"() => document.activeElement === document.querySelector('{row_sel}')")
+                if not row_focus_ok:
+                    failures.append(f"Focus did not return to {row_sel} after Escape")
 
-            # Agent-Native Markdown & WebMCP primitive interactions
+            # 7-Surface Byte & Fact Parity Sensor: on-page previews == exact served dist/ files
+            dist_llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
+            dist_llms_full = (DIST_DIR / "llms-full.txt").read_text(encoding="utf-8")
+            dist_md = (DIST_DIR / "index.md").read_text(encoding="utf-8")
+            dist_agents = (DIST_DIR / "agents.json").read_text(encoding="utf-8")
+            dist_html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+
+            for name, raw in [
+                ("llms.txt", dist_llms),
+                ("llms-full.txt", dist_llms_full),
+                ("index.md", dist_md),
+                ("agents.json", dist_agents),
+                ("index.html", dist_html),
+            ]:
+                if CANONICAL_LOCATION not in raw:
+                    failures.append(f"dist/{name} missing canonical location")
+                for erp in CANONICAL_ERPS:
+                    if erp not in raw:
+                        failures.append(f"dist/{name} missing ERP {erp!r}")
+                low_raw = raw.lower()
+                for bad in ["dynamics", "business central", "8-gate", "8 gate", "accept: text/markdown", "markdownnegotiation"]:
+                    if bad in low_raw:
+                        failures.append(f"dist/{name} leaked banned token {bad!r}")
+
             page.click('[data-testid="agent-tab-llms"]')
+            preview_llms = page.evaluate("() => document.querySelector('[data-testid=\"agent-preview-llms\"]')?.textContent || ''")
+            if preview_llms != dist_llms:
+                failures.append(f"CraftExplorations llms.txt preview drifted from dist/llms.txt ({len(preview_llms)} vs {len(dist_llms)} chars)")
             page.click('[data-testid="agent-tab-md"]')
+            preview_md = page.evaluate("() => document.querySelector('[data-testid=\"agent-preview-md\"]')?.textContent || ''")
+            if preview_md != dist_md:
+                failures.append(f"CraftExplorations index.md preview drifted from dist/index.md ({len(preview_md)} vs {len(dist_md)} chars)")
             page.click('[data-testid="agent-tab-webmcp"]')
             page.click('[data-testid="webmcp-run-sample"]')
             sample_out = page.text_content('[data-testid="webmcp-sample-output"]') or ""
-            if "7548" not in sample_out:
-                failures.append(f"WebMCP sample tool did not return CupelX net 7548: {sample_out}")
+            for req in ["7548", "Oracle NetSuite", "QuickBooks Online", "cupelx.com/challenge"]:
+                if req not in sample_out:
+                    failures.append(f"WebMCP sample tool output missing {req!r}: {sample_out}")
+            curl_text = page.text_content('[data-testid="agent-curl-cmd"]') or ""
+            if "curl -fsSL" not in curl_text or "Accept:" in curl_text:
+                failures.append(f"Invalid curl command displayed: {curl_text!r}")
 
             # Open full Agent .md view via hero CTA and return
             page.click('[data-testid="hero-agent-md"]')
             page.wait_for_selector('section[aria-label="Agent Markdown representation"]', timeout=4000)
             md_txt = page.text_content('section[aria-label="Agent Markdown representation"] pre') or ""
-            if "mohamedamir-ai.github.io" not in md_txt or "notionbyamir" in md_txt.lower():
-                failures.append("Agent .md view missing canonical URL or leaked NotionByAmir")
+            if md_txt != dist_md:
+                failures.append("Full Agent .md view drifted from dist/index.md")
             page.click('button:has-text("Back to Gallery")')
 
-            # Ctrl+K Command Palette
+            # Ctrl+K Command Palette focus capture & restore on Escape
+            page.locator('[data-testid="hero-agent-md"]').focus()
             page.keyboard.press("Control+k")
             page.wait_for_selector('[data-testid="command-palette"]', timeout=4000)
             page.keyboard.type("Kashida")
@@ -714,6 +924,10 @@ def main() -> int:
             if "Engineering Primitives" not in pal_txt or "Foley" in pal_txt:
                 failures.append(f"Command palette mismatch: {pal_txt}")
             page.keyboard.press("Escape")
+            page.wait_for_selector('[data-testid="command-palette"]', state="detached", timeout=4000)
+            pal_focus_ok = page.evaluate("() => document.activeElement === document.querySelector('[data-testid=\"hero-agent-md\"]')")
+            if not pal_focus_ok:
+                failures.append("CommandPalette did not restore focus to invoking trigger after Escape")
 
             # Theme toggle button check
             theme_before = page.get_attribute("html", "data-theme")

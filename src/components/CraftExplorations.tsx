@@ -1,9 +1,13 @@
 import { useMemo, useRef, useState } from "react";
 import { playMechanicalTick } from "../lib/audioFoley";
 import { buildBayanKashidaSvg } from "../lib/kashida";
-import { estimateMarkdownTokens, renderPortfolioMarkdown } from "../lib/markdownMirrors";
+import {
+  estimateMarkdownTokens,
+  renderLlmsTxt,
+  renderPortfolioMarkdown,
+} from "../lib/markdownMirrors";
 import { useSpringNumber } from "../lib/motion";
-import { PRINCIPAL_PROFILE, SITE_URL } from "../lib/siteConfig";
+import { ENGINE_BAY_PROOFS, SITE_URL, copyTextResilient } from "../lib/siteConfig";
 import {
   PORTFOLIO_WEBMCP_TOOL_NAMES,
   executeSimulateDeterministicAuditGate,
@@ -31,6 +35,7 @@ export function CraftExplorations({
   const [mdStatus, setMdStatus] = useState<"idle" | "copied" | "failed">("idle");
   const [sampleOutput, setSampleOutput] = useState<string | null>(null);
   const scrubberRef = useRef<HTMLDivElement | null>(null);
+  const previewPreRef = useRef<HTMLPreElement | null>(null);
 
   const animatedStretch = useSpringNumber(stretchTarget, {
     stiffness: 260,
@@ -42,6 +47,7 @@ export function CraftExplorations({
     [animatedStretch],
   );
 
+  const llmsSample = useMemo(() => renderLlmsTxt(SITE_URL), []);
   const markdownSample = useMemo(() => renderPortfolioMarkdown(SITE_URL), []);
   const markdownTokens = useMemo(
     () => estimateMarkdownTokens(markdownSample),
@@ -57,19 +63,25 @@ export function CraftExplorations({
   };
 
   const handleCopyMarkdown = async () => {
-    if (!navigator.clipboard?.writeText) {
-      setMdStatus("failed");
-      window.setTimeout(() => setMdStatus("idle"), 2400);
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(markdownSample);
+    const result = await copyTextResilient(markdownSample);
+    if (result === "copied") {
       setMdStatus("copied");
       window.setTimeout(() => setMdStatus("idle"), 1800);
-    } catch {
-      setMdStatus("failed");
-      window.setTimeout(() => setMdStatus("idle"), 2400);
+      return;
     }
+    if (previewPreRef.current && typeof window !== "undefined") {
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(previewPreRef.current);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      } catch {
+        // Ignore selection errors.
+      }
+    }
+    setMdStatus("failed");
+    window.setTimeout(() => setMdStatus("idle"), 2800);
   };
 
   const handleRunWebMcpSample = () => {
@@ -102,7 +114,7 @@ export function CraftExplorations({
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {/* Primitive 01: Zero-Bump Single-Contour Arabic Kashida Vector Shaper */}
         <article className="gallery-card flex flex-col justify-between rounded-[20px] p-4">
-          <div className="flex flex-col gap-3 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-well)] p-4">
+          <div className="flex flex-1 flex-col justify-between gap-3 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-well)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ink-secondary)]">
                 Single-Contour Vector Shaper
@@ -114,6 +126,7 @@ export function CraftExplorations({
                     <button
                       key={pct}
                       type="button"
+                      aria-pressed={active}
                       data-testid={`kashida-preset-${pct}`}
                       onClick={() => setStretchTarget(pct)}
                       className={`spring-btn min-h-[26px] rounded-full border px-2 font-mono text-[10px] font-medium tabular-nums ${
@@ -188,37 +201,48 @@ export function CraftExplorations({
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10.5px]">
-              <span
-                data-testid="kashida-readout-dx"
-                data-numeric-readout="true"
-                className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-medium text-[var(--ink-primary)] tabular-nums"
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px]">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  data-testid="kashida-readout-dx"
+                  data-numeric-readout="true"
+                  className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-medium text-[var(--ink-primary)] tabular-nums"
+                >
+                  +{geom.stretchPx.toFixed(1)} px
+                </span>
+                <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[var(--ink-secondary)]">
+                  1 closed &lt;path&gt;
+                </span>
+                <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[var(--ink-secondary)]">
+                  0 U+0640 Tatweel
+                </span>
+              </div>
+
+              <a
+                href={ENGINE_BAY_PROOFS.kashidaCompiler}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[10.5px] text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
               >
-                +{geom.stretchPx.toFixed(1)} px
-              </span>
-              <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[var(--ink-secondary)]">
-                1 closed &lt;path&gt;
-              </span>
-              <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[var(--ink-secondary)]">
-                0 U+0640 Tatweel
-              </span>
+                <span>extract-bayan-kashida.py</span>
+                <IconArrowUpRight className="h-3 w-3" />
+              </a>
             </div>
           </div>
 
-          <div className="mt-3.5 px-0.5">
+          <div className="mt-3.5 px-0.5 md:min-h-[88px]">
             <h3 className="m-0 text-sm font-semibold text-[var(--ink-primary)]">
               Zero-Bump Arabic Kashida Shaper
             </h3>
             <p className="mt-1 mb-0 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              Built for 60fps Arabic financial and executive render pipelines. We extract the
-              shaped contour of IBM Plex Sans Arabic at build time, split the horizontal baseline
-              where slope is strictly zero, and glide one closed vector path so copy-paste and
+              Extracts the IBM Plex Sans Arabic contour at build time, splits the horizontal
+              baseline where slope is zero, and glides one closed vector path so copy-paste and
               RTL search stay clean.
             </p>
           </div>
         </article>
 
-        {/* Primitive 02: Agent-Native Markdown & WebMCP Surface */}
+        {/* Primitive 02: Static Agent Mirrors & WebMCP Surface */}
         <article className="gallery-card flex flex-col justify-between rounded-[20px] p-4">
           <div className="flex flex-1 flex-col justify-between gap-3 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-well)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -237,6 +261,7 @@ export function CraftExplorations({
                       type="button"
                       role="tab"
                       aria-selected={active}
+                      aria-controls="agent-surface-panel"
                       data-testid={`agent-tab-${tab}`}
                       onClick={() => setAgentTab(tab)}
                       className={`spring-btn min-h-[26px] rounded-full border px-2.5 font-mono text-[10.5px] font-medium ${
@@ -258,17 +283,26 @@ export function CraftExplorations({
               </span>
             </div>
 
-            <div className="min-h-[126px] rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 font-mono text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+            <div
+              id="agent-surface-panel"
+              role="tabpanel"
+              className="min-h-[126px] rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 font-mono text-[11px] leading-relaxed text-[var(--ink-secondary)]"
+            >
               {agentTab === "llms" ? (
-                <div className="space-y-1">
-                  <div className="font-semibold text-[var(--ink-primary)]"># {PRINCIPAL_PROFILE.name}</div>
-                  <div>&gt; {PRINCIPAL_PROFILE.regionLine}</div>
-                  <div className="truncate">GET /llms.txt | /llms-full.txt | /agents.json</div>
-                  <div className="text-[10.5px]">Content-Signal: search=yes, ai-input=yes, ai-train=no</div>
-                </div>
+                <pre
+                  ref={previewPreRef}
+                  data-testid="agent-preview-llms"
+                  className="m-0 max-h-[120px] overflow-auto whitespace-pre-wrap font-mono text-[10.5px] leading-snug text-[var(--ink-primary)]"
+                >
+                  {llmsSample}
+                </pre>
               ) : agentTab === "md" ? (
-                <pre className="m-0 max-h-[108px] overflow-auto whitespace-pre-wrap font-mono text-[10.5px] leading-snug text-[var(--ink-primary)]">
-                  {markdownSample.slice(0, 520)}...
+                <pre
+                  ref={previewPreRef}
+                  data-testid="agent-preview-md"
+                  className="m-0 max-h-[120px] overflow-auto whitespace-pre-wrap font-mono text-[10.5px] leading-snug text-[var(--ink-primary)]"
+                >
+                  {markdownSample}
                 </pre>
               ) : (
                 <div className="space-y-2">
@@ -312,6 +346,13 @@ export function CraftExplorations({
               )}
             </div>
 
+            <div
+              data-testid="agent-curl-cmd"
+              className="break-all rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[10.5px] leading-snug text-[var(--ink-primary)]"
+            >
+              curl -fsSL {SITE_URL}/llms.txt
+            </div>
+
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -334,7 +375,7 @@ export function CraftExplorations({
                   {mdStatus === "copied"
                     ? "Copied .md"
                     : mdStatus === "failed"
-                      ? "Copy failed"
+                      ? "Select text to copy"
                       : "Copy .md"}
                 </span>
               </button>
@@ -371,6 +412,17 @@ export function CraftExplorations({
               </a>
 
               <a
+                href="/index.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[34px] items-center gap-1 px-1.5 font-mono text-[11px] text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
+                aria-label="Open raw index.md"
+              >
+                <span>/index.md</span>
+                <IconArrowUpRight className="h-3 w-3" />
+              </a>
+
+              <a
                 href="/agents.json"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -380,16 +432,37 @@ export function CraftExplorations({
                 <span>/agents.json</span>
                 <IconArrowUpRight className="h-3 w-3" />
               </a>
+
+              <a
+                href={ENGINE_BAY_PROOFS.webmcp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[34px] items-center gap-1 px-1.5 font-mono text-[11px] text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
+              >
+                <span>webmcp.ts</span>
+                <IconArrowUpRight className="h-3 w-3" />
+              </a>
+
+              <a
+                href={ENGINE_BAY_PROOFS.qaHarness}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[34px] items-center gap-1 px-1.5 font-mono text-[11px] text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
+              >
+                <span>verify_portfolio_qa.py</span>
+                <IconArrowUpRight className="h-3 w-3" />
+              </a>
             </div>
           </div>
 
-          <div className="mt-3.5 px-0.5">
+          <div className="mt-3.5 px-0.5 md:min-h-[88px]">
             <h3 className="m-0 text-sm font-semibold text-[var(--ink-primary)]">
-              Agent-Native Markdown &amp; WebMCP
+              Static Agent Mirrors &amp; WebMCP
             </h3>
             <p className="mt-1 mb-0 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              Both engineers and autonomous agents inspect the same single-source specs via
-              llms.txt, negotiated Markdown, and read-only WebMCP tool contracts.
+              Both engineers and autonomous agents inspect the same single-source static endpoints
+              via /llms.txt, /index.md, /llms-full.txt, /agents.json, and read-only WebMCP tool
+              contracts.
             </p>
           </div>
         </article>
