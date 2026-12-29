@@ -29,6 +29,7 @@ import {
 } from "./instruments";
 import {
   ENGINE_BAY_PROOFS,
+  IP_SECURITY_NOTE,
   PRINCIPAL_PROFILE,
   SITE_URL,
   SUPPORTED_ERPS,
@@ -109,11 +110,11 @@ export function executeGetPrincipalSystemsDossier() {
       location: PRINCIPAL_PROFILE.location,
       email: PRINCIPAL_PROFILE.email,
       siteUrl: SITE_URL,
-      github: PRINCIPAL_PROFILE.github,
       linkedin: PRINCIPAL_PROFILE.linkedin,
       cupelxChallengeUrl: PRINCIPAL_PROFILE.cupelxChallengeUrl,
       cupelxArchitectureUrl: PRINCIPAL_PROFILE.cupelxArchitectureUrl,
       sourceProofs: ENGINE_BAY_PROOFS,
+      ipSecurityNote: IP_SECURITY_NOTE,
     },
     systems,
     flagshipSystems: BENTO_SYSTEMS.map((s) => ({

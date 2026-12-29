@@ -199,6 +199,7 @@ for (const checkRel of ["index.html", "agents.json", "llms.txt", "llms-full.txt"
     "markdownnegotiation",
     "edge-negotiated",
     "edge markdown",
+    "github.com/",
   ]) {
     if (txt.includes(banned)) {
       throw new Error(`Forbidden string '${banned}' leaked in dist/${checkRel}`);

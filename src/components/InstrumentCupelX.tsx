@@ -98,44 +98,59 @@ export function InstrumentCupelX({
   const isPharma = track === "pharma";
   const isHeld = isPharma && audit.heldOrCutUsd > 0;
 
-  const modeSwitch = (
-    <div
-      role="tablist"
-      aria-label="CupelX stage mode"
-      className="inline-flex items-center rounded-full border border-white/15 bg-[#0e1014]/85 p-[2px] backdrop-blur-sm"
-    >
-      <button
-        type="button"
-        role="tab"
-        aria-selected={stageMode === "cinema"}
-        aria-controls="cupelx-stage-panel"
-        data-testid="cupelx-mode-cinema"
-        onClick={() => handleStageMode("cinema")}
-        className={`spring-btn min-h-[26px] rounded-full px-2.5 font-mono text-[10.5px] font-medium ${
-          stageMode === "cinema"
-            ? "bg-[#f4f4f6] text-[#0a0b0d]"
-            : "text-[#cbd1dc] hover:text-[#f4f4f6]"
+  const renderModeSwitch = (surface: "cinema" | "sim") => {
+    const isCinema = surface === "cinema";
+    return (
+      <div
+        role="tablist"
+        aria-label="CupelX stage mode"
+        className={`inline-flex items-center rounded-full border p-[2px] ${
+          isCinema
+            ? "border-white/15 bg-[#0e1014]/85 backdrop-blur-sm"
+            : "border-[var(--stage-tab-border)] bg-[var(--stage-card)]"
         }`}
       >
-        Cinema
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={stageMode === "sim"}
-        aria-controls="cupelx-stage-panel"
-        data-testid="cupelx-mode-sim"
-        onClick={() => handleStageMode("sim")}
-        className={`spring-btn min-h-[26px] rounded-full px-2.5 font-mono text-[10.5px] font-medium ${
-          stageMode === "sim"
-            ? "bg-[#f4f4f6] text-[#0a0b0d]"
-            : "text-[#cbd1dc] hover:text-[#f4f4f6]"
-        }`}
-      >
-        Audit Sim
-      </button>
-    </div>
-  );
+        <button
+          type="button"
+          role="tab"
+          aria-selected={stageMode === "cinema"}
+          aria-controls="cupelx-stage-panel"
+          data-testid="cupelx-mode-cinema"
+          onClick={() => handleStageMode("cinema")}
+          className={`spring-btn min-h-[26px] rounded-full px-2.5 font-mono text-[10.5px] font-medium ${
+            stageMode === "cinema"
+              ? isCinema
+                ? "bg-[#f4f4f6] text-[#0a0b0d]"
+                : "bg-[var(--control-active-bg)] text-[var(--control-active-ink)]"
+              : isCinema
+                ? "text-[#cbd1dc] hover:text-[#f4f4f6]"
+                : "text-[var(--stage-tab-ink)] hover:text-[var(--stage-ink)]"
+          }`}
+        >
+          Cinema
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={stageMode === "sim"}
+          aria-controls="cupelx-stage-panel"
+          data-testid="cupelx-mode-sim"
+          onClick={() => handleStageMode("sim")}
+          className={`spring-btn min-h-[26px] rounded-full px-2.5 font-mono text-[10.5px] font-medium ${
+            stageMode === "sim"
+              ? isCinema
+                ? "bg-[#f4f4f6] text-[#0a0b0d]"
+                : "bg-[var(--control-active-bg)] text-[var(--control-active-ink)]"
+              : isCinema
+                ? "text-[#cbd1dc] hover:text-[#f4f4f6]"
+                : "text-[var(--stage-tab-ink)] hover:text-[var(--stage-ink)]"
+          }`}
+        >
+          Audit Sim
+        </button>
+      </div>
+    );
+  };
 
   return (
     <article
@@ -149,6 +164,7 @@ export function InstrumentCupelX({
           id="cupelx-stage-panel"
           role="tabpanel"
           data-bento-stage="cupelx"
+          data-stage-mode="cinema"
           className="relative aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-[var(--hw-border)] bg-[#08090c] md:flex-1"
         >
           <video
@@ -173,7 +189,7 @@ export function InstrumentCupelX({
           />
 
           <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-10 flex items-center justify-between gap-2 sm:inset-x-3 sm:top-3">
-            <div className="pointer-events-auto">{modeSwitch}</div>
+            <div className="pointer-events-auto">{renderModeSwitch("cinema")}</div>
             <div className="pointer-events-auto flex items-center gap-1.5">
               <span className="inline-flex min-h-[30px] items-center rounded-full border border-white/15 bg-[#0e1014]/85 px-2 font-mono text-[10px] font-medium text-[#cbd1dc] backdrop-blur-sm">
                 60fps
@@ -193,16 +209,17 @@ export function InstrumentCupelX({
           </div>
         </div>
       ) : (
-        /* Dense Obsidian Pre-Wire Financial Control Stage (Audit Sim) */
+        /* Theme-Reactive Pre-Wire Financial Control Stage (Audit Sim) */
         <div
           id="cupelx-stage-panel"
           role="tabpanel"
           data-bento-stage="cupelx"
-          className="relative flex min-h-[282px] w-full flex-col justify-between gap-2.5 overflow-hidden rounded-[14px] border border-[var(--hw-border)] bg-[#0b0d11] p-3.5 text-[#f4f4f6] sm:p-4 md:flex-1"
+          data-stage-mode="sim"
+          className="relative flex min-h-[282px] w-full flex-col justify-between gap-2.5 overflow-hidden rounded-[14px] border border-[var(--stage-well-border)] bg-[var(--stage-well)] p-3.5 text-[var(--stage-ink)] sm:p-4 md:flex-1"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            {modeSwitch}
-            <span className="font-mono text-[10px] text-[#9ea5b3]">
+            {renderModeSwitch("sim")}
+            <span className="font-mono text-[10px] text-[var(--stage-muted)]">
               {isPharma ? "CoA lot verification" : "Pre-wire audit ledger"}
             </span>
           </div>
@@ -221,8 +238,8 @@ export function InstrumentCupelX({
                 }}
                 className={`spring-btn min-h-[28px] rounded-full border px-2.5 font-mono text-[11px] font-medium ${
                   track === "freight"
-                    ? "border-[#f4f4f6] bg-[#f4f4f6] text-[#0a0b0d]"
-                    : "border-white/15 bg-white/5 text-[#cbd1dc] hover:border-white/30"
+                    ? "border-[var(--control-active-bg)] bg-[var(--control-active-bg)] text-[var(--control-active-ink)]"
+                    : "border-[var(--stage-tab-border)] bg-[var(--stage-tab-bg)] text-[var(--stage-tab-ink)] hover:border-[var(--stage-tab-hover)]"
                 }`}
               >
                 #MAEU992810
@@ -239,8 +256,8 @@ export function InstrumentCupelX({
                 }}
                 className={`spring-btn min-h-[28px] rounded-full border px-2.5 font-mono text-[11px] font-medium ${
                   track === "pharma"
-                    ? "border-[#f4f4f6] bg-[#f4f4f6] text-[#0a0b0d]"
-                    : "border-white/15 bg-white/5 text-[#cbd1dc] hover:border-white/30"
+                    ? "border-[var(--control-active-bg)] bg-[var(--control-active-bg)] text-[var(--control-active-ink)]"
+                    : "border-[var(--stage-tab-border)] bg-[var(--stage-tab-bg)] text-[var(--stage-tab-ink)] hover:border-[var(--stage-tab-hover)]"
                 }`}
               >
                 #INV-2604
@@ -269,8 +286,8 @@ export function InstrumentCupelX({
                     }}
                     className={`spring-btn min-h-[28px] rounded-full border px-2.5 font-mono text-[10px] font-medium ${
                       active
-                        ? "border-[#34d399]/50 bg-[#34d399]/18 text-[#a7f3d0]"
-                        : "border-white/12 bg-white/5 text-[#9ea5b3] hover:border-white/25"
+                        ? "border-[var(--stage-emerald-border)] bg-[var(--stage-emerald-bg)] text-[var(--stage-emerald-ink)]"
+                        : "border-[var(--stage-tab-border)] bg-[var(--stage-tab-bg)] text-[var(--stage-muted)] hover:border-[var(--stage-tab-hover)] hover:text-[var(--stage-ink)]"
                     }`}
                   >
                     {label}
@@ -281,27 +298,27 @@ export function InstrumentCupelX({
           </div>
 
           {/* Reconciliation Header Strip */}
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-baseline gap-1.5 rounded-[10px] border border-white/10 bg-[#12161e] px-2.5 py-2 sm:gap-2 sm:p-2.5">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-baseline gap-1.5 rounded-[10px] border border-[var(--stage-card-border)] bg-[var(--stage-card)] px-2.5 py-2 sm:gap-2 sm:p-2.5">
             <div className="min-w-0">
-              <div className="font-mono text-[9.5px] uppercase tracking-wider text-[#9ea5b3] sm:text-[10px]">
+              <div className="font-mono text-[9.5px] uppercase tracking-wider text-[var(--stage-muted)] sm:text-[10px]">
                 Billed
               </div>
               <div
                 data-numeric-readout="true"
-                className="mt-0.5 whitespace-nowrap font-mono text-xs font-semibold text-[#e5e7eb] tabular-nums sm:text-sm"
+                className="mt-0.5 whitespace-nowrap font-mono text-xs font-semibold text-[var(--stage-ink)] tabular-nums sm:text-sm"
               >
                 {fmtUsd(audit.billedTotalUsd)}
               </div>
             </div>
 
             <div className="min-w-0">
-              <div className="font-mono text-[9.5px] uppercase tracking-wider text-[#9ea5b3] sm:text-[10px]">
+              <div className="font-mono text-[9.5px] uppercase tracking-wider text-[var(--stage-muted)] sm:text-[10px]">
                 {isHeld ? "Wire Hold" : "Deductions"}
               </div>
               <div
                 data-numeric-readout="true"
                 className={`mt-0.5 whitespace-nowrap font-mono text-xs font-semibold tabular-nums sm:text-sm ${
-                  audit.heldOrCutUsd > 0 ? "text-[#fca5a5]" : "text-[#9ea5b3]"
+                  audit.heldOrCutUsd > 0 ? "text-[var(--stage-crimson-ink)]" : "text-[var(--stage-muted)]"
                 }`}
               >
                 {audit.heldOrCutUsd > 0 ? `-${fmtUsd(audit.heldOrCutUsd)}` : "$0.00"}
@@ -309,14 +326,14 @@ export function InstrumentCupelX({
             </div>
 
             <div className="min-w-0 text-right">
-              <div className="font-mono text-[9.5px] uppercase tracking-wider text-[#9ea5b3] sm:text-[10px]">
+              <div className="font-mono text-[9.5px] uppercase tracking-wider text-[var(--stage-muted)] sm:text-[10px]">
                 Net Wire
               </div>
               <div
                 data-testid="cupelx-stage-net"
                 data-numeric-readout="true"
                 className={`mt-0.5 whitespace-nowrap font-mono text-sm font-semibold leading-tight tabular-nums sm:text-lg ${
-                  isHeld ? "text-[#fca5a5]" : "text-[#6ee7b7]"
+                  isHeld ? "text-[var(--stage-crimson-ink)]" : "text-[var(--stage-emerald-ink)]"
                 }`}
               >
                 {fmtUsd(animatedNet)}
@@ -332,17 +349,17 @@ export function InstrumentCupelX({
                 data-testid="cupelx-evidence-row"
                 className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-[9px] border px-2.5 py-2 text-xs sm:px-3 sm:py-1.5 ${
                   line.flagged
-                    ? "border-[#f87171]/35 bg-[#f87171]/10"
-                    : "border-white/10 bg-[#08090c]"
+                    ? "border-[var(--stage-crimson-border)] bg-[var(--stage-crimson-bg)]"
+                    : "border-[var(--stage-card-border)] bg-[var(--stage-card)]"
                 }`}
               >
                 <div className="flex min-w-0 items-start gap-2">
-                  <span className="mt-[1px] shrink-0 whitespace-nowrap rounded-[5px] border border-white/15 bg-[#151921] px-1.5 py-0.5 font-mono text-[10px] text-[#93c5fd]">
+                  <span className="mt-[1px] shrink-0 whitespace-nowrap rounded-[5px] border border-[var(--stage-accent-border)] bg-[var(--stage-accent-bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--stage-accent)]">
                     {line.pageRef}
                   </span>
                   <span
                     data-testid="cupelx-evidence-label"
-                    className="min-w-0 break-words text-[11.5px] font-medium leading-snug text-[#e5e7eb]"
+                    className="min-w-0 break-words text-[11.5px] font-medium leading-snug text-[var(--stage-ink)]"
                   >
                     {line.label}
                   </span>
@@ -350,7 +367,7 @@ export function InstrumentCupelX({
                 <span
                   data-numeric-readout="true"
                   className={`mt-[1px] shrink-0 whitespace-nowrap text-right font-mono text-[11px] font-semibold tabular-nums ${
-                    line.flagged ? "text-[#fca5a5]" : "text-[#a7f3d0]"
+                    line.flagged ? "text-[var(--stage-crimson-ink)]" : "text-[var(--stage-emerald-ink)]"
                   }`}
                 >
                   {line.flagged ? `-${fmtUsd(line.billedUsd)}` : fmtUsd(line.approvedUsd)}
@@ -360,13 +377,13 @@ export function InstrumentCupelX({
           </div>
 
           {/* ERP Export & Gate Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2 font-mono text-[10.5px] text-[#a5abb8]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--stage-well-border)] pt-2 font-mono text-[10.5px] text-[var(--stage-muted)]">
             <span>
               {isPharma
                 ? "Lot 2604B1 vs CoA 260481 mismatch"
                 : "20s Finance approval gate"}
             </span>
-            <span className="text-[#dbeafe]">
+            <span className="text-[var(--stage-ink)]">
               ERP: {SUPPORTED_ERPS.join(", ")}
             </span>
           </div>

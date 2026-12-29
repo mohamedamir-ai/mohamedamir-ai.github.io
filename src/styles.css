@@ -184,6 +184,32 @@
   --hw-muted: #9ea5b3;
   --hw-border: rgba(255, 255, 255, 0.11);
 
+  --stage-well: #f1f0ec;
+  --stage-well-border: #e3e2dd;
+  --stage-card: #ffffff;
+  --stage-card-border: #dcdad3;
+  --stage-chip: #ffffff;
+  --stage-ink: #121316;
+  --stage-muted: #4b505a;
+  --stage-accent: #1d4ed8;
+  --stage-accent-bg: #eff6ff;
+  --stage-accent-border: rgba(29, 78, 216, 0.35);
+  --stage-tab-bg: rgba(255, 255, 255, 0.85);
+  --stage-tab-border: #d4d2cb;
+  --stage-tab-hover: #9b9990;
+  --stage-tab-ink: #3f444d;
+  --stage-emerald-ink: #047857;
+  --stage-emerald-bg: #ecfdf5;
+  --stage-emerald-border: rgba(4, 120, 87, 0.35);
+  --stage-emerald-dot: #047857;
+  --stage-crimson-ink: #b91c1c;
+  --stage-crimson-bg: #fef2f2;
+  --stage-crimson-border: rgba(185, 28, 28, 0.35);
+  --stage-crimson-dot: #b91c1c;
+  --stage-rail-track: rgba(18, 19, 22, 0.22);
+  --stage-rail-node-bg: #ffffff;
+  --stage-rail-quarantine: #64748b;
+
   --signal-crimson: #b91c1c;
   --signal-crimson-border: #dc2626;
   --signal-crimson-bg: #fef2f2;
@@ -210,6 +236,32 @@ html[data-theme="dark"] {
   --accent-soft: rgba(96, 165, 250, 0.14);
   --control-active-bg: #f4f4f6;
   --control-active-ink: #0a0b0d;
+
+  --stage-well: #0b0c0e;
+  --stage-well-border: rgba(255, 255, 255, 0.11);
+  --stage-card: #111316;
+  --stage-card-border: rgba(255, 255, 255, 0.1);
+  --stage-chip: #181a1f;
+  --stage-ink: #f4f4f6;
+  --stage-muted: #a5abb8;
+  --stage-accent: #93c5fd;
+  --stage-accent-bg: rgba(96, 165, 250, 0.12);
+  --stage-accent-border: rgba(96, 165, 250, 0.4);
+  --stage-tab-bg: #181a1f;
+  --stage-tab-border: rgba(255, 255, 255, 0.14);
+  --stage-tab-hover: rgba(255, 255, 255, 0.3);
+  --stage-tab-ink: #cbd1dc;
+  --stage-emerald-ink: #6ee7b7;
+  --stage-emerald-bg: rgba(52, 211, 153, 0.15);
+  --stage-emerald-border: rgba(52, 211, 153, 0.38);
+  --stage-emerald-dot: #34d399;
+  --stage-crimson-ink: #fecaca;
+  --stage-crimson-bg: rgba(248, 113, 113, 0.15);
+  --stage-crimson-border: rgba(248, 113, 113, 0.38);
+  --stage-crimson-dot: #f87171;
+  --stage-rail-track: rgba(255, 255, 255, 0.22);
+  --stage-rail-node-bg: #111316;
+  --stage-rail-quarantine: #64748b;
 
   --signal-crimson: #f87171;
   --signal-crimson-border: #ef4444;
@@ -332,9 +384,7 @@ input:focus-visible,
   outline-offset: 2px;
 }
 
-[data-bento-stage="cupelx"] :is(button, a):focus-visible,
-[data-bento-stage="kamavi"] :is(button, a):focus-visible,
-[data-bento-stage="forge"] :is(button, a):focus-visible,
+[data-bento-stage="cupelx"][data-stage-mode="cinema"] :is(button, a):focus-visible,
 [data-bento-stage="forensics"] :is(button, a):focus-visible {
   outline-color: #f4f4f6;
 }

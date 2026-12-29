@@ -31,7 +31,6 @@ export function buildSchemaGraph(siteUrl: string = SITE_URL) {
         image: `${base}/images/founder-portrait.webp`,
         sameAs: [
           PRINCIPAL_PROFILE.linkedin,
-          PRINCIPAL_PROFILE.github,
           PRINCIPAL_PROFILE.cupelxUrl,
         ],
         worksFor: {

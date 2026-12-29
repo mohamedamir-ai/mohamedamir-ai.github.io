@@ -219,12 +219,12 @@ export function CraftExplorations({
               </div>
 
               <a
-                href={ENGINE_BAY_PROOFS.kashidaCompiler}
+                href={ENGINE_BAY_PROOFS.fullSystemsSpec}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-[10.5px] text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
               >
-                <span>extract-bayan-kashida.py</span>
+                <span>Systems spec</span>
                 <IconArrowUpRight className="h-3 w-3" />
               </a>
             </div>
@@ -423,6 +423,17 @@ export function CraftExplorations({
               </a>
 
               <a
+                href="/llms-full.txt"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[34px] items-center gap-1 px-1.5 font-mono text-[11px] text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
+                aria-label="Open raw llms-full.txt"
+              >
+                <span>/llms-full.txt</span>
+                <IconArrowUpRight className="h-3 w-3" />
+              </a>
+
+              <a
                 href="/agents.json"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -430,26 +441,6 @@ export function CraftExplorations({
                 aria-label="Open raw agents.json"
               >
                 <span>/agents.json</span>
-                <IconArrowUpRight className="h-3 w-3" />
-              </a>
-
-              <a
-                href={ENGINE_BAY_PROOFS.webmcp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[34px] items-center gap-1 px-1.5 font-mono text-[11px] text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
-              >
-                <span>webmcp.ts</span>
-                <IconArrowUpRight className="h-3 w-3" />
-              </a>
-
-              <a
-                href={ENGINE_BAY_PROOFS.qaHarness}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[34px] items-center gap-1 px-1.5 font-mono text-[11px] text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
-              >
-                <span>verify_portfolio_qa.py</span>
                 <IconArrowUpRight className="h-3 w-3" />
               </a>
             </div>

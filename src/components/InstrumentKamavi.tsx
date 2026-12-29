@@ -29,13 +29,13 @@ export function InstrumentKamavi({
     >
       <div
         data-bento-stage="kamavi"
-        className="relative flex min-h-[270px] w-full flex-col justify-between gap-2.5 overflow-hidden rounded-[14px] border border-[var(--hw-border)] bg-[#0e1014] p-4 text-[#f4f4f6] md:flex-1"
+        className="relative flex min-h-[270px] w-full flex-col justify-between gap-2.5 overflow-hidden rounded-[14px] border border-[var(--stage-well-border)] bg-[var(--stage-well)] p-4 text-[var(--stage-ink)] md:flex-1"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-[#9ea5b3]">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--stage-muted)]">
             Inbox-Native Onboarding &amp; Studio Pulse BI
           </span>
-          <span className="rounded-full border border-[#34d399]/35 bg-[#34d399]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#6ee7b7]">
+          <span className="rounded-full border border-[var(--stage-emerald-border)] bg-[var(--stage-emerald-bg)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--stage-emerald-ink)]">
             {state.gateState}
           </span>
         </div>
@@ -57,27 +57,37 @@ export function InstrumentKamavi({
                 }}
                 className={`spring-btn flex min-h-[38px] flex-col items-start justify-center rounded-[9px] border px-2 py-1.5 text-left font-mono text-[10px] transition-colors ${
                   active
-                    ? "border-[#f4f4f6] bg-[#f4f4f6] text-[#0a0b0d]"
+                    ? "border-[var(--control-active-bg)] bg-[var(--control-active-bg)] text-[var(--control-active-ink)]"
                     : passed
-                      ? "border-[#60a5fa]/40 bg-[#60a5fa]/12 text-[#dbeafe]"
-                      : "border-white/12 bg-white/5 text-[#9ea5b3] hover:border-white/25"
+                      ? "border-[var(--stage-accent-border)] bg-[var(--stage-accent-bg)] text-[var(--stage-accent)]"
+                      : "border-[var(--stage-tab-border)] bg-[var(--stage-tab-bg)] text-[var(--stage-tab-ink)] hover:border-[var(--stage-tab-hover)]"
                 }`}
               >
-                <span className="opacity-70">0{step.stage + 1}</span>
+                <span
+                  className={
+                    active
+                      ? "text-[var(--control-active-ink)]"
+                      : passed
+                        ? "text-[var(--stage-accent)]"
+                        : "text-[var(--stage-muted)]"
+                  }
+                >
+                  0{step.stage + 1}
+                </span>
                 <span className="font-semibold">{step.shortLabel}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="rounded-[10px] border border-white/10 bg-[#08090c] p-3">
+        <div className="rounded-[10px] border border-[var(--stage-card-border)] bg-[var(--stage-card)] p-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="text-xs font-semibold text-[#f4f4f6]">{state.title}</span>
-            <span data-numeric-readout="true" className="font-mono text-[11px] text-[#60a5fa] tabular-nums">
+            <span className="text-xs font-semibold text-[var(--stage-ink)]">{state.title}</span>
+            <span data-numeric-readout="true" className="font-mono text-[11px] text-[var(--stage-accent)] tabular-nums">
               t+{state.elapsedSec}s / {state.totalSeconds}s
             </span>
           </div>
-          <p className="mt-1 mb-0 font-mono text-[11px] leading-snug text-[#9ea5b3]">
+          <p className="mt-1 mb-0 font-mono text-[11px] leading-snug text-[var(--stage-muted)]">
             {state.detail}
           </p>
         </div>
@@ -85,28 +95,28 @@ export function InstrumentKamavi({
         <div className="grid grid-cols-1 gap-1.5 font-mono min-[440px]:grid-cols-3 sm:gap-2">
           <div
             data-testid="kamavi-metric-chip"
-            className="flex min-w-0 items-baseline justify-between gap-2 rounded-[8px] border border-white/10 bg-[#14171d] px-2.5 py-1.5 min-[440px]:block"
+            className="flex min-w-0 items-baseline justify-between gap-2 rounded-[8px] border border-[var(--stage-card-border)] bg-[var(--stage-chip)] px-2.5 py-1.5 min-[440px]:block"
           >
-            <div className="text-[10px] text-[#9ea5b3]">Provisioning</div>
-            <div data-numeric-readout="true" className="whitespace-nowrap text-xs font-semibold text-[#f4f4f6] tabular-nums">
+            <div className="text-[10px] text-[var(--stage-muted)]">Provisioning</div>
+            <div data-numeric-readout="true" className="whitespace-nowrap text-xs font-semibold text-[var(--stage-ink)] tabular-nums">
               {state.totalSeconds}s
             </div>
           </div>
           <div
             data-testid="kamavi-metric-chip"
-            className="flex min-w-0 items-baseline justify-between gap-2 rounded-[8px] border border-white/10 bg-[#14171d] px-2.5 py-1.5 min-[440px]:block"
+            className="flex min-w-0 items-baseline justify-between gap-2 rounded-[8px] border border-[var(--stage-card-border)] bg-[var(--stage-chip)] px-2.5 py-1.5 min-[440px]:block"
           >
-            <div className="text-[10px] text-[#9ea5b3]">Manual Steps</div>
-            <div data-numeric-readout="true" className="whitespace-nowrap text-xs font-semibold text-[#6ee7b7] tabular-nums">
+            <div className="text-[10px] text-[var(--stage-muted)]">Manual Steps</div>
+            <div data-numeric-readout="true" className="whitespace-nowrap text-xs font-semibold text-[var(--stage-emerald-ink)] tabular-nums">
               {state.manualStepsBefore} -&gt; {state.manualStepsAfter}
             </div>
           </div>
           <div
             data-testid="kamavi-metric-chip"
-            className="flex min-w-0 items-baseline justify-between gap-2 rounded-[8px] border border-white/10 bg-[#14171d] px-2.5 py-1.5 min-[440px]:block"
+            className="flex min-w-0 items-baseline justify-between gap-2 rounded-[8px] border border-[var(--stage-card-border)] bg-[var(--stage-chip)] px-2.5 py-1.5 min-[440px]:block"
           >
-            <div className="text-[10px] text-[#9ea5b3]">Handoff Errors</div>
-            <div data-numeric-readout="true" className="whitespace-nowrap text-xs font-semibold text-[#f4f4f6] tabular-nums">
+            <div className="text-[10px] text-[var(--stage-muted)]">Handoff Errors</div>
+            <div data-numeric-readout="true" className="whitespace-nowrap text-xs font-semibold text-[var(--stage-ink)] tabular-nums">
               -{state.handoffErrorCutPct}%+
             </div>
           </div>

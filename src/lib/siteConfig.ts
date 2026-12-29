@@ -27,23 +27,25 @@ export const PRINCIPAL_PROFILE = {
   regionLine: CANONICAL_LOCATION,
   email: "amir@cupelx.com",
   linkedin: "https://www.linkedin.com/in/itsmohamedamir",
-  github: "https://github.com/mohamedamir-ai",
-  portfolioRepo: "https://github.com/mohamedamir-ai/mohamedamir-ai.github.io",
   cupelxUrl: "https://cupelx.com",
   cupelxChallengeUrl: "https://cupelx.com/challenge",
   cupelxArchitectureUrl: "https://cupelx.com/architecture",
 } as const;
 
-export const ENGINE_BAY_PROOFS = {
-  instruments:
-    "https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/instruments.ts",
-  kashidaCompiler:
-    "https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/extract-bayan-kashida.py",
-  webmcp:
-    "https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/webmcp.ts",
-  qaHarness:
-    "https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/verify_portfolio_qa.py",
-} as const;
+export const IP_SECURITY_NOTE =
+  "Production client, ERP, and trading repositories run privately under client NDA and single-tenant security boundaries; live architecture walkthroughs are available on request.";
+
+export function buildEngineBayProofs(siteUrl: string = SITE_URL) {
+  const base = siteUrl.replace(/\/+$/, "");
+  return {
+    cupelxPlatform: PRINCIPAL_PROFILE.cupelxUrl,
+    cupelxChallenge: PRINCIPAL_PROFILE.cupelxChallengeUrl,
+    cupelxArchitecture: PRINCIPAL_PROFILE.cupelxArchitectureUrl,
+    fullSystemsSpec: `${base}/llms-full.txt`,
+  };
+}
+
+export const ENGINE_BAY_PROOFS = buildEngineBayProofs(SITE_URL);
 
 export async function copyTextResilient(
   text: string,

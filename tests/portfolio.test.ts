@@ -34,6 +34,8 @@ import { stepSpring } from "../src/lib/motion";
 import { buildSchemaGraph } from "../src/lib/schemaGraph";
 import {
   CANONICAL_LOCATION,
+  ENGINE_BAY_PROOFS,
+  IP_SECURITY_NOTE,
   PRINCIPAL_PROFILE,
   SITE_URL,
   SUPPORTED_ERPS,
@@ -122,6 +124,7 @@ const PURGED_PATTERNS: readonly { label: string; regex: RegExp }[] = [
   { label: "Accept text/markdown curl", regex: /accept:\s*text\/markdown/i },
   { label: "markdownNegotiation claim", regex: /markdownnegotiation/i },
   { label: "Edge-negotiated claim", regex: /edge[-\s]negotiated|edge\s+markdown/i },
+  { label: "outbound github.com URL", regex: /github\.com\//i },
 ];
 
 function walkFiles(dir: string, exts: string[]): string[] {
@@ -297,7 +300,22 @@ describe("Spring physics, Edge Markdown & WebMCP", () => {
       expect(lower, `${name} leaked Accept: text/markdown`).not.toContain("accept: text/markdown");
       expect(lower, `${name} leaked markdownNegotiation`).not.toContain("markdownnegotiation");
       expect(lower, `${name} leaked edge-negotiated`).not.toContain("edge-negotiated");
+      expect(lower, `${name} leaked outbound github.com/`).not.toContain("github.com/");
     }
+
+    expect("github" in PRINCIPAL_PROFILE).toBe(false);
+    expect(ENGINE_BAY_PROOFS).toEqual({
+      cupelxPlatform: "https://cupelx.com",
+      cupelxChallenge: "https://cupelx.com/challenge",
+      cupelxArchitecture: "https://cupelx.com/architecture",
+      fullSystemsSpec: `${SITE_URL}/llms-full.txt`,
+    });
+    expect(llmsFull).toContain(IP_SECURITY_NOTE);
+    expect(publicLlmsFull).toContain(IP_SECURITY_NOTE);
+    expect(
+      fs.readFileSync(path.join(ROOT, "src/components/EngineeringSheet.tsx"), "utf8"),
+    ).toContain("IP_SECURITY_NOTE");
+    expect(dossierStr.toLowerCase()).not.toContain("github.com/");
 
     // Check honest static curl commands
     for (const [name, content] of [
@@ -319,6 +337,7 @@ describe("Spring physics, Edge Markdown & WebMCP", () => {
     expect(cupelxOut["supportedErps"]).toEqual([...SUPPORTED_ERPS]);
     expect(cupelxOut["location"]).toBe(CANONICAL_LOCATION);
     expect(cupelxOut["liveAuditUrl"]).toBe(PRINCIPAL_PROFILE.cupelxChallengeUrl);
+    expect(JSON.stringify(cupelxOut).toLowerCase()).not.toContain("github.com/");
 
     // Check dist/ parity when built
     const distDir = path.join(ROOT, "dist");

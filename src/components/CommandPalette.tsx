@@ -147,14 +147,6 @@ export function CommandPalette({
         run: () => window.open(PRINCIPAL_PROFILE.cupelxUrl, "_blank", "noopener,noreferrer"),
       },
       {
-        id: "open-github",
-        group: "External",
-        label: "Open GitHub (mohamedamir-ai)",
-        hint: "External",
-        external: true,
-        run: () => window.open(PRINCIPAL_PROFILE.github, "_blank", "noopener,noreferrer"),
-      },
-      {
         id: "open-linkedin",
         group: "External",
         label: "Open LinkedIn (itsmohamedamir)",

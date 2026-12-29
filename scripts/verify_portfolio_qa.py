@@ -96,6 +96,7 @@ FORBIDDEN_TEXT = [
     "markdownnegotiation",
     "edge-negotiated",
     "edge markdown",
+    "github.com/",
 ]
 
 CANONICAL_LOCATION = "Cairo, Egypt (UTC+2) | GCC (Dubai / Riyadh) | EU & US Overlap"
@@ -340,6 +341,7 @@ def main() -> int:
     failures: list[str] = []
     bayan_proofs: list[dict] = []
     cupelx_media_proof: dict[str, object] = {}
+    surface_luminance_proof: dict[str, dict[str, float]] = {}
 
     try:
         # Confirm HTTP 206 byte-range serving for CupelX 60fps MP4 loop
@@ -372,6 +374,20 @@ def main() -> int:
             cupelx_media_proof["poster_bytes"] = plen
             if resp.status != 200 or pct != "image/webp" or plen <= 0 or plen > MAX_POSTER_BYTES:
                 failures.append(f"Poster check failed: status={resp.status}, ct={pct}, len={plen}")
+
+        # Confirm live production proof endpoints resolve cleanly (HTTP 200)
+        for proof_url in ["https://cupelx.com/challenge", "https://cupelx.com/architecture"]:
+            proof_req = urllib.request.Request(
+                proof_url,
+                headers={"User-Agent": "Mozilla/5.0 portfolio-qa"},
+                method="GET",
+            )
+            try:
+                with urllib.request.urlopen(proof_req, timeout=8) as resp:
+                    if resp.status != 200:
+                        failures.append(f"Live proof endpoint {proof_url} returned HTTP {resp.status}")
+            except Exception as exc:  # noqa: BLE001
+                failures.append(f"Live proof endpoint {proof_url} failed: {exc}")
 
         # Confirm public PDF rack is removed (HTTP 404)
         for pdf in PDF_FILES:
@@ -441,6 +457,14 @@ def main() -> int:
                     if EMOJI_RE.search(body_text):
                         failures.append(f"Emoji in rendered text at {label}-{theme}")
 
+                    gh_links = page.evaluate("""() => {
+                        return Array.from(document.querySelectorAll('a[href]'))
+                            .map(a => a.getAttribute('href') || '')
+                            .filter(h => h.toLowerCase().includes('github.com/'));
+                    }""")
+                    if gh_links:
+                        failures.append(f"Outbound github.com/ links found at {label}-{theme}: {gh_links}")
+
                     dock_overflow = page.evaluate("""() => {
                         const d = document.querySelector('[data-testid="floating-dock"]');
                         if (!d) return false;
@@ -465,11 +489,109 @@ def main() -> int:
                         page.wait_for_timeout(200)
                         card.screenshot(path=str(CUPELX_DIR / f"cupelx-{w}-{theme}-cinema.png"))
 
+                        if w == 1440:
+                            lum_cinema = page.evaluate("""() => {
+                                const parseRgb = (s) => {
+                                    const m = s && s.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
+                                    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+                                };
+                                const relLum = (rgb) => {
+                                    if (!rgb) return -1;
+                                    const ch = (v) => {
+                                        const c = v / 255;
+                                        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+                                    };
+                                    return Number((0.2126 * ch(rgb[0]) + 0.7152 * ch(rgb[1]) + 0.0722 * ch(rgb[2])).toFixed(4));
+                                };
+                                const out = {};
+                                for (const name of ['kamavi', 'forge', 'cupelx']) {
+                                    const el = document.querySelector(`[data-bento-stage="${name}"]`);
+                                    out[name === 'cupelx' ? 'cupelx_cinema' : name] = el ? relLum(parseRgb(getComputedStyle(el).backgroundColor)) : -1;
+                                }
+                                return out;
+                            }""")
+                            surface_luminance_proof.setdefault(theme, {}).update(lum_cinema)
+
                         page.click('[data-testid="cupelx-mode-sim"]')
                         page.wait_for_function(
                             "() => document.querySelector('[data-testid=\"cupelx-stage-net\"]')?.textContent === '$7,548.00'",
                             timeout=4000,
                         )
+                        if w == 1440:
+                            lum_sim = page.evaluate("""() => {
+                                const parseRgb = (s) => {
+                                    const m = s && s.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/);
+                                    return m ? { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: m[4] !== undefined ? Number(m[4]) : 1 } : null;
+                                };
+                                const comp = (fg, bg) => ({
+                                    r: Math.round(fg.r * fg.a + bg.r * (1 - fg.a)),
+                                    g: Math.round(fg.g * fg.a + bg.g * (1 - fg.a)),
+                                    b: Math.round(fg.b * fg.a + bg.b * (1 - fg.a)),
+                                    a: 1,
+                                });
+                                const relLum = (c) => {
+                                    const ch = (v) => {
+                                        const x = v / 255;
+                                        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+                                    };
+                                    return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+                                };
+                                const resolveBg = (el) => {
+                                    const chain = [];
+                                    let cur = el;
+                                    while (cur && cur.nodeType === 1) {
+                                        const bg = parseRgb(getComputedStyle(cur).backgroundColor);
+                                        if (bg && bg.a > 0) chain.push(bg);
+                                        cur = cur.parentElement;
+                                    }
+                                    let acc = { r: 246, g: 246, b: 244, a: 1 };
+                                    for (let i = chain.length - 1; i >= 0; i--) acc = comp(chain[i], acc);
+                                    return acc;
+                                };
+                                const stage = document.querySelector('[data-bento-stage="cupelx"]');
+                                const stageLum = stage ? Number(relLum(resolveBg(stage)).toFixed(4)) : -1;
+                                const contrastFails = [];
+                                if (stage) {
+                                    const walker = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
+                                    const seen = new Set();
+                                    let n;
+                                    while ((n = walker.nextNode())) {
+                                        if (!n.nodeValue || !n.nodeValue.trim()) continue;
+                                        const el = n.parentElement;
+                                        if (!el || seen.has(el)) continue;
+                                        seen.add(el);
+                                        const fgRaw = parseRgb(getComputedStyle(el).color);
+                                        if (!fgRaw) continue;
+                                        const bg = resolveBg(el);
+                                        const fg = fgRaw.a < 1 ? comp(fgRaw, bg) : fgRaw;
+                                        const l1 = relLum(fg);
+                                        const l2 = relLum(bg);
+                                        const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+                                        if (ratio < 4.5) {
+                                            contrastFails.push({ text: (el.textContent || '').trim().slice(0, 40), ratio: Number(ratio.toFixed(2)), fg: getComputedStyle(el).color, bg: `rgb(${bg.r},${bg.g},${bg.b})` });
+                                        }
+                                    }
+                                }
+                                return { cupelx_sim: stageLum, contrastFails };
+                            }""")
+                            surface_luminance_proof.setdefault(theme, {})["cupelx_sim"] = lum_sim["cupelx_sim"]
+                            if lum_sim["contrastFails"]:
+                                failures.append(f"CupelX Audit Sim contrast failures ({theme}): {lum_sim['contrastFails']}")
+                            vals = surface_luminance_proof[theme]
+                            if theme == "light":
+                                for k in ("kamavi", "forge", "cupelx_sim"):
+                                    v = vals.get(k, -1)
+                                    if v < 0 or v <= 0.75:
+                                        failures.append(f"Light-mode luminance invalid/too low for {k}: {v} (expected > 0.75)")
+                                cin_v = vals.get("cupelx_cinema", -1)
+                                if cin_v < 0 or cin_v >= 0.15:
+                                    failures.append(f"Cinema bezel invalid/should remain dark in light mode: {cin_v} (expected 0 <= lum < 0.15)")
+                            else:
+                                for k in ("kamavi", "forge", "cupelx_sim", "cupelx_cinema"):
+                                    v = vals.get(k, -1)
+                                    if v < 0 or v >= 0.15:
+                                        failures.append(f"Dark-mode luminance invalid/too high for {k}: {v} (expected 0 <= lum < 0.15)")
+
                         sim_ov = page.evaluate("() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })")
                         if sim_ov["sw"] > sim_ov["cw"]:
                             failures.append(f"Horizontal overflow in Audit Sim at {label}-{theme}: {sim_ov}")
@@ -816,7 +938,15 @@ def main() -> int:
                     if marker not in sheet_txt:
                         failures.append(f"Drawer for {sys_id} missing dossier section {marker!r}")
                 if not page.locator(f'#engineering-sheet-{sys_id} [data-testid="sheet-source-proof"]').is_visible():
-                    failures.append(f"Drawer for {sys_id} missing clickable Engine Bay source proof link")
+                    failures.append(f"Drawer for {sys_id} missing clickable spec link")
+                proof_href = page.locator(f'#engineering-sheet-{sys_id} [data-testid="sheet-source-proof"]').get_attribute("href") or ""
+                if not proof_href.endswith("/llms-full.txt") or "github.com/" in proof_href.lower():
+                    failures.append(f"Drawer for {sys_id} invalid proof href: {proof_href!r}")
+                if not page.locator(f'#engineering-sheet-{sys_id} [data-testid="sheet-ip-note"]').is_visible():
+                    failures.append(f"Drawer for {sys_id} missing IP & security note")
+                drawer_gh = page.evaluate(f"() => Array.from(document.querySelectorAll('#engineering-sheet-{sys_id} a[href]')).map(a => a.getAttribute('href') || '').filter(h => h.toLowerCase().includes('github.com/'))")
+                if drawer_gh:
+                    failures.append(f"Drawer for {sys_id} leaked github.com/ hrefs: {drawer_gh}")
                 page.keyboard.press("Escape")
                 page.wait_for_selector(f'#engineering-sheet-{sys_id}', state="detached", timeout=4000)
                 if trigger.get_attribute("aria-expanded") != "false":
@@ -885,7 +1015,7 @@ def main() -> int:
                     if erp not in raw:
                         failures.append(f"dist/{name} missing ERP {erp!r}")
                 low_raw = raw.lower()
-                for bad in ["dynamics", "business central", "8-gate", "8 gate", "accept: text/markdown", "markdownnegotiation"]:
+                for bad in ["dynamics", "business central", "8-gate", "8 gate", "accept: text/markdown", "markdownnegotiation", "github.com/"]:
                     if bad in low_raw:
                         failures.append(f"dist/{name} leaked banned token {bad!r}")
 
@@ -915,10 +1045,13 @@ def main() -> int:
                 failures.append("Full Agent .md view drifted from dist/index.md")
             page.click('button:has-text("Back to Gallery")')
 
-            # Ctrl+K Command Palette focus capture & restore on Escape
+            # Ctrl+K Command Palette focus capture & restore on Escape (+ assert no GitHub action)
             page.locator('[data-testid="hero-agent-md"]').focus()
             page.keyboard.press("Control+k")
             page.wait_for_selector('[data-testid="command-palette"]', timeout=4000)
+            pal_all = page.text_content('[data-testid="command-palette"]') or ""
+            if "github" in pal_all.lower():
+                failures.append(f"Command palette leaked GitHub item: {pal_all}")
             page.keyboard.type("Kashida")
             pal_txt = page.text_content('[data-testid="command-palette"]') or ""
             if "Engineering Primitives" not in pal_txt or "Foley" in pal_txt:
@@ -989,6 +1122,7 @@ def main() -> int:
         "status": "PASS" if not failures else "FAIL",
         "failures": failures,
         "cupelx_media_proof": cupelx_media_proof,
+        "surface_luminance_proof": surface_luminance_proof,
         "bayan_seam_proof": bayan_proofs,
         "screenshots": sorted(p.name for p in QA_DIR.glob("*.png")),
         "bayan_crops": sorted(p.name for p in BAYAN_DIR.glob("*.png")),

@@ -25,16 +25,16 @@ Executive systems portfolio hosted at `https://mohamedamir-ai.github.io` showcas
 - **Zero-Bump Single-Contour Arabic Kashida Shaper**: Build-time `IBM Plex Sans Arabic` 600 contour extraction (`scripts/extract-bayan-kashida.py`) split on an exact `dy/dx == 0` horizontal rail and rendered as 1 closed SVG `<path>` (`0` `U+0640` tatweel in DOM text).
 - **Static Agent Mirrors & WebMCP Surface**: Static `llms.txt`, `index.md`, `llms-full.txt`, and `agents.json` endpoints served directly from GitHub Pages, plus read-only `navigator.modelContext` tools (`document.modelContext` fallback).
 
-## Executable Proof & Engine Bay
+## Live Production & Specification Proofs
 
-- [src/lib/instruments.ts](https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/instruments.ts): Deterministic CupelX pre-wire audit and Mansoub Skewed-t fiscal solvers.
-- [scripts/extract-bayan-kashida.py](https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/extract-bayan-kashida.py): OpenType `dy/dx == 0` single-contour Arabic kashida compiler.
-- [src/lib/webmcp.ts](https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/webmcp.ts): Read-only `navigator.modelContext` WebMCP tool contracts.
-- [scripts/verify_portfolio_qa.py](https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/verify_portfolio_qa.py): Sub-pixel `2x` DPR and interactive DOM/ARIA QA harness.
+- [CupelX Production Platform](https://cupelx.com): Live multimodal trade, customs, and pharma pre-wire compliance platform.
+- [30s Zero-Login Pre-Wire Audit Sandbox](https://cupelx.com/challenge): Interactive invoice and Certificate of Analysis verification sandbox.
+- [Zero-Egress Bilingual Ingestion & SQL Control Spec](https://cupelx.com/architecture): Architecture reference for page-cited extraction and deterministic SQL controls.
+- [Full Machine-Readable Systems Specification](https://mohamedamir-ai.github.io/llms-full.txt): Complete 10-system specs, invariants, and verification context.
 
 ## Confidentiality & Security Boundaries
 
-Live client ERP/pharma vaults and brokerage execution repositories remain private under client confidentiality and operational security boundaries. This public repository holds the interactive simulators, OpenType contour compiler, WebMCP tool contracts, and deterministic verification suite.
+Production client, ERP, and trading repositories run privately under client NDA and single-tenant security boundaries; live architecture walkthroughs are available on request.
 
 ## Verification & Static Agent Fetch
 

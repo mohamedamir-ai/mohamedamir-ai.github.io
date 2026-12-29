@@ -271,15 +271,6 @@ export function App() {
               <span>Agent .md</span>
             </button>
             <a
-              href={PRINCIPAL_PROFILE.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="spring-btn inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-well)] px-3.5 font-mono text-xs font-medium text-[var(--ink-primary)] no-underline hover:border-[var(--border-strong)]"
-            >
-              <span>GitHub</span>
-              <IconArrowUpRight className="h-3 w-3" />
-            </a>
-            <a
               href={PRINCIPAL_PROFILE.linkedin}
               target="_blank"
               rel="noopener noreferrer"
@@ -475,15 +466,6 @@ export function App() {
                     className="inline-flex items-center gap-1 text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
                   >
                     <span>CupelX</span>
-                    <IconArrowUpRight className="h-3 w-3" />
-                  </a>
-                  <a
-                    href={PRINCIPAL_PROFILE.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
-                  >
-                    <span>GitHub</span>
                     <IconArrowUpRight className="h-3 w-3" />
                   </a>
                   <a

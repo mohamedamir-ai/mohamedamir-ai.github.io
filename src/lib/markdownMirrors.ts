@@ -1,11 +1,12 @@
 import { FORGE_GATE_SUMMARY, evaluateForgeGate } from "./instruments";
 import {
   CONDUCTOR_PIPELINE,
-  ENGINE_BAY_PROOFS,
+  IP_SECURITY_NOTE,
   PRINCIPAL_PROFILE,
   SITE_URL,
   SUPPORTED_ERPS,
   SUPPORTED_ERPS_PROSE,
+  buildEngineBayProofs,
 } from "./siteConfig";
 import {
   BENTO_SYSTEMS,
@@ -105,7 +106,7 @@ export function renderPortfolioMarkdown(siteUrl: string = SITE_URL): string {
 
 > ${PRINCIPAL_PROFILE.role} | ${PRINCIPAL_PROFILE.location}
 > Canonical URL: ${base}
-> Direct Contact: ${PRINCIPAL_PROFILE.email} | LinkedIn: ${PRINCIPAL_PROFILE.linkedin} | GitHub: ${PRINCIPAL_PROFILE.github}
+> Direct Contact: ${PRINCIPAL_PROFILE.email} | LinkedIn: ${PRINCIPAL_PROFILE.linkedin}
 > CupelX Live Proofs: ${PRINCIPAL_PROFILE.cupelxChallengeUrl} | ${PRINCIPAL_PROFILE.cupelxArchitectureUrl}
 
 ## Engineering Premise
@@ -120,7 +121,7 @@ ${systemSections}
 
 ## Engineering Primitives
 
-- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour extraction (scripts/extract-bayan-kashida.py) split at dy/dx == 0 and rendered as 1 closed SVG path (0 U+0640 tatweel).
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour extraction split at dy/dx == 0 and rendered as 1 closed SVG path (0 U+0640 tatweel).
 - Static Agent Mirrors & WebMCP: Static mirrors (/llms.txt, /llms-full.txt, /index.md, /agents.json) plus read-only navigator.modelContext tools (document.modelContext fallback).
 
 ## Discovery Endpoints
@@ -133,6 +134,7 @@ ${systemSections}
 
 export function renderLlmsTxt(siteUrl: string = SITE_URL): string {
   const base = siteUrl.replace(/\/+$/, "");
+  const proofs = buildEngineBayProofs(base);
   const bentoLines = BENTO_SYSTEMS.map((sys) => {
     const linkPart = sys.externalUrl
       ? ` (${sys.externalUrl} | ${PRINCIPAL_PROFILE.cupelxChallengeUrl} | ${PRINCIPAL_PROFILE.cupelxArchitectureUrl})`
@@ -150,7 +152,6 @@ export function renderLlmsTxt(siteUrl: string = SITE_URL): string {
 
 Canonical URL: ${base}
 Contact: ${PRINCIPAL_PROFILE.email}
-GitHub: ${PRINCIPAL_PROFILE.github}
 LinkedIn: ${PRINCIPAL_PROFILE.linkedin}
 CupelX Live Audit: ${PRINCIPAL_PROFILE.cupelxChallengeUrl}
 CupelX Architecture: ${PRINCIPAL_PROFILE.cupelxArchitectureUrl}
@@ -165,15 +166,15 @@ ${indexLines}
 
 ## Engineering Primitives
 
-- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic contour extraction (${ENGINE_BAY_PROOFS.kashidaCompiler}) with exact dy/dx == 0 baseline split and 1 closed SVG path (0 U+0640 tatweel).
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic contour extraction with exact dy/dx == 0 baseline split and 1 closed SVG path (0 U+0640 tatweel).
 - Static Agent Mirrors & WebMCP: Static Markdown and JSON endpoints served directly on GitHub Pages plus read-only navigator.modelContext tools (document.modelContext fallback).
 
-## Executable Source Proofs
+## Live Production & Specification Proofs
 
-- Deterministic Solvers: ${ENGINE_BAY_PROOFS.instruments}
-- Kashida Compiler: ${ENGINE_BAY_PROOFS.kashidaCompiler}
-- WebMCP Tool Contracts: ${ENGINE_BAY_PROOFS.webmcp}
-- Sub-Pixel QA Harness: ${ENGINE_BAY_PROOFS.qaHarness}
+- CupelX Production Platform: ${proofs.cupelxPlatform}
+- 30s Zero-Login Pre-Wire Audit Sandbox: ${proofs.cupelxChallenge}
+- Zero-Egress Bilingual Ingestion & SQL Control Spec: ${proofs.cupelxArchitecture}
+- Full Machine-Readable Systems Specification: ${proofs.fullSystemsSpec}
 
 ## Agent Endpoints
 
@@ -186,6 +187,7 @@ ${indexLines}
 
 export function renderLlmsFullTxt(siteUrl: string = SITE_URL): string {
   const base = siteUrl.replace(/\/+$/, "");
+  const proofs = buildEngineBayProofs(base);
   const systemBlocks = SYSTEMS_REGISTRY.map((sys) => {
     const linkSuffix = sys.externalUrl
       ? ` (${sys.externalUrl} | ${PRINCIPAL_PROFILE.cupelxChallengeUrl} | ${PRINCIPAL_PROFILE.cupelxArchitectureUrl})`
@@ -206,7 +208,6 @@ Author: ${PRINCIPAL_PROFILE.name}
 Role: ${PRINCIPAL_PROFILE.role}
 Base: ${PRINCIPAL_PROFILE.location}
 Email: ${PRINCIPAL_PROFILE.email}
-GitHub: ${PRINCIPAL_PROFILE.github}
 LinkedIn: ${PRINCIPAL_PROFILE.linkedin}
 CupelX Supported ERPs: ${SUPPORTED_ERPS_PROSE}
 Auto-Forge 5 Gates: ${FORGE_GATE_SUMMARY}
@@ -219,13 +220,15 @@ Shipping financial compliance engines, sovereign optimizers, outbound GTM system
 
 ${systemBlocks}
 
-## 3. Engineering Primitives & Executable Source Proofs
+## 3. Engineering Primitives & Production Proofs
 
-- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour table welded across a dy/dx == 0 horizontal baseline rail, rendered as 1 closed SVG path with 0 U+0640 tatweel. Source: ${ENGINE_BAY_PROOFS.kashidaCompiler}
+- Zero-Bump Arabic Kashida Shaper: Build-time IBM Plex Sans Arabic 600 contour table welded across a dy/dx == 0 horizontal baseline rail, rendered as 1 closed SVG path with 0 U+0640 tatweel.
 - Static Agent Mirrors & WebMCP: Static files served directly on GitHub Pages (/llms.txt, /index.md, /llms-full.txt, /agents.json) plus read-only tools registered on navigator.modelContext (document.modelContext fallback).
-- Deterministic Solvers: ${ENGINE_BAY_PROOFS.instruments}
-- WebMCP Tool Contracts: ${ENGINE_BAY_PROOFS.webmcp}
-- Sub-Pixel QA Harness: ${ENGINE_BAY_PROOFS.qaHarness}
+- CupelX Production Platform: ${proofs.cupelxPlatform}
+- 30s Zero-Login Pre-Wire Audit Sandbox: ${proofs.cupelxChallenge}
+- Zero-Egress Bilingual Ingestion & SQL Control Spec: ${proofs.cupelxArchitecture}
+- Full Machine-Readable Systems Specification: ${proofs.fullSystemsSpec}
+- IP & Security Boundary: ${IP_SECURITY_NOTE}
 
 ## 4. Terminal Fetch & WebMCP Read-Only Tools
 
@@ -294,9 +297,9 @@ export function buildAgentsManifest(siteUrl: string = SITE_URL) {
       cupelx: PRINCIPAL_PROFILE.cupelxUrl,
       cupelxChallenge: PRINCIPAL_PROFILE.cupelxChallengeUrl,
       cupelxArchitecture: PRINCIPAL_PROFILE.cupelxArchitectureUrl,
-      github: PRINCIPAL_PROFILE.github,
       linkedin: PRINCIPAL_PROFILE.linkedin,
-      sourceProofs: ENGINE_BAY_PROOFS,
+      productionProofs: buildEngineBayProofs(base),
+      ipSecurityNote: IP_SECURITY_NOTE,
     },
   };
 }

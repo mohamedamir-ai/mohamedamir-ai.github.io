@@ -63,13 +63,13 @@
     "cupelx": "https://cupelx.com",
     "cupelxChallenge": "https://cupelx.com/challenge",
     "cupelxArchitecture": "https://cupelx.com/architecture",
-    "github": "https://github.com/mohamedamir-ai",
     "linkedin": "https://www.linkedin.com/in/itsmohamedamir",
-    "sourceProofs": {
-      "instruments": "https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/instruments.ts",
-      "kashidaCompiler": "https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/extract-bayan-kashida.py",
-      "webmcp": "https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/src/lib/webmcp.ts",
-      "qaHarness": "https://github.com/mohamedamir-ai/mohamedamir-ai.github.io/blob/main/scripts/verify_portfolio_qa.py"
-    }
+    "productionProofs": {
+      "cupelxPlatform": "https://cupelx.com",
+      "cupelxChallenge": "https://cupelx.com/challenge",
+      "cupelxArchitecture": "https://cupelx.com/architecture",
+      "fullSystemsSpec": "__SITE_URL__/llms-full.txt"
+    },
+    "ipSecurityNote": "Production client, ERP, and trading repositories run privately under client NDA and single-tenant security boundaries; live architecture walkthroughs are available on request."
   }
 }

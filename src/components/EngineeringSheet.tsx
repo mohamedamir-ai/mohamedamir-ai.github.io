@@ -27,7 +27,7 @@ import {
   runMansoubSimulation,
 } from "../lib/instruments";
 import { useSpringNumber } from "../lib/motion";
-import { SUPPORTED_ERPS_PROSE } from "../lib/siteConfig";
+import { IP_SECURITY_NOTE, SUPPORTED_ERPS_PROSE } from "../lib/siteConfig";
 import { SYSTEM_BY_ID, type SystemId } from "../lib/systemsRegistry";
 import { IconArrowUpRight, IconClose } from "./Icons";
 import { ForensicsPrismStage } from "./InstrumentForensics";
@@ -835,6 +835,13 @@ export function EngineeringSheet({
           </p>
         </section>
 
+        <p
+          data-testid="sheet-ip-note"
+          className="mt-3 mb-0 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-well)] px-3.5 py-2.5 font-mono text-[11px] leading-relaxed text-[var(--ink-secondary)]"
+        >
+          {IP_SECURITY_NOTE}
+        </p>
+
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
           {meta.sourceProofUrl ? (
             <a
@@ -844,7 +851,7 @@ export function EngineeringSheet({
               data-testid="sheet-source-proof"
               className="spring-btn inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-well)] px-3 font-mono text-[11px] font-medium text-[var(--ink-primary)] no-underline hover:border-[var(--border-strong)]"
             >
-              <span>Source: {meta.sourceProofLabel}</span>
+              <span>{meta.sourceProofLabel}</span>
               <IconArrowUpRight className="h-3 w-3" />
             </a>
           ) : (
