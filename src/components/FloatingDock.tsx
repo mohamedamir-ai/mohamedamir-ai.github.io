@@ -22,6 +22,8 @@ interface FloatingDockProps {
   onJumpSection: (id: string) => void;
 }
 
+const TOP_RETRACT_LOCK_Y = 260;
+
 const SECTION_PILLS: readonly { id: string; label: string; aria: string }[] = [
   { id: "work-section", label: "Work", aria: "Jump to Selected Systems" },
   { id: "systems-index", label: "Index", aria: "Jump to Systems and Research Index" },
@@ -44,7 +46,6 @@ export function FloatingDock({
   const [retracted, setRetracted] = useState(true);
   const [keyboardFocused, setKeyboardFocused] = useState(false);
   const lastScrollYRef = useRef(0);
-  const hasScrolledRef = useRef(false);
   const navRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -58,7 +59,6 @@ export function FloatingDock({
   }, [hidden]);
 
   useEffect(() => {
-    hasScrolledRef.current = false;
     setRetracted(true);
     lastScrollYRef.current = typeof window !== "undefined" ? window.scrollY : 0;
   }, [viewMode]);
@@ -73,21 +73,16 @@ export function FloatingDock({
         document.documentElement.scrollHeight - window.innerHeight,
       );
       const delta = y - lastScrollYRef.current;
-      const nearTop = y < 60;
-      const atBottom = maxScroll > 120 && y >= maxScroll - 24;
+      const atBottom = maxScroll >= TOP_RETRACT_LOCK_Y && maxScroll - y <= 24;
 
-      if (y > 100) {
-        hasScrolledRef.current = true;
-      }
-
-      if (atBottom) {
+      if (y < TOP_RETRACT_LOCK_Y) {
+        setRetracted(true);
+      } else if (atBottom) {
         setRetracted(false);
-      } else if (y > 100 && delta > 4) {
+      } else if (delta > 4) {
         setRetracted(true);
       } else if (delta < -8) {
         setRetracted(false);
-      } else if (nearTop) {
-        setRetracted(!hasScrolledRef.current);
       }
       lastScrollYRef.current = y;
     };
@@ -151,9 +146,12 @@ export function FloatingDock({
                   e.currentTarget.blur();
                   setKeyboardFocused(false);
                   const targetEl = document.getElementById(sec.id);
+                  const targetTop = targetEl
+                    ? targetEl.getBoundingClientRect().top + window.scrollY
+                    : null;
                   if (
-                    targetEl &&
-                    targetEl.getBoundingClientRect().top + window.scrollY > window.scrollY + 100
+                    targetTop !== null &&
+                    (targetTop > window.scrollY + 100 || targetTop < TOP_RETRACT_LOCK_Y)
                   ) {
                     setRetracted(true);
                   }
@@ -214,15 +212,17 @@ export function FloatingDock({
 
           <button
             type="button"
-            aria-pressed={theme === "dark"}
+            role="switch"
+            data-testid="dock-theme-toggle"
+            aria-label="Dark mode"
+            aria-checked={theme === "dark"}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             onMouseEnter={() => setHoveredIdx(5)}
             style={{ transform: scaleForIdx(5) }}
             onClick={() => {
               playMechanicalTick("click", soundEnabled);
               onToggleTheme();
             }}
-            aria-label={theme === "dark" ? "Quick dock: Light mode" : "Quick dock: Dark mode"}
-            title={theme === "dark" ? "Light mode" : "Dark mode"}
             className="inline-flex h-[32px] w-[28px] items-center justify-center rounded-full border border-transparent bg-[var(--bg-well)] text-[var(--ink-primary)] transition-all duration-200 ease-[var(--spring-ease)] hover:border-[var(--border-strong)] sm:h-[38px] sm:w-[38px]"
           >
             {theme === "dark" ? <IconSun className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <IconMoon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}

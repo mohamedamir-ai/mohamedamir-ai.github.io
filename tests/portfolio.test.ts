@@ -317,16 +317,42 @@ describe("Spring physics, Edge Markdown & WebMCP", () => {
     ).toContain("IP_SECURITY_NOTE");
     expect(dossierStr.toLowerCase()).not.toContain("github.com/");
 
-    // Check honest static curl commands
+    // Check honest static curl commands with zero broken curl | curl pipes
+    const pipeChainRe = /curl\b[^\n]*\|[^\n]*curl\b/i;
     for (const [name, content] of [
       ["llms.txt", llms],
       ["llms-full.txt", llmsFull],
       ["index.md", md],
       ["agents.json", agents],
       ["README.md", readmeStr],
+      ["public/llms.txt", publicLlms.replaceAll("__SITE_URL__", SITE_URL)],
     ] as const) {
       expect(content, `${name} missing curl -fsSL`).toContain(`curl -fsSL ${SITE_URL}/llms.txt`);
+      expect(pipeChainRe.test(content), `${name} contains broken curl | curl pipe`).toBe(false);
     }
+
+    const craftSrc = fs.readFileSync(path.join(ROOT, "src/components/CraftExplorations.tsx"), "utf8");
+    const appSrc = fs.readFileSync(path.join(ROOT, "src/App.tsx"), "utf8");
+    const dockSrc = fs.readFileSync(path.join(ROOT, "src/components/FloatingDock.tsx"), "utf8");
+    expect(pipeChainRe.test(craftSrc), "CraftExplorations contains broken curl | curl pipe").toBe(false);
+    expect(pipeChainRe.test(appSrc), "App contains broken curl | curl pipe").toBe(false);
+
+    // Check WAI-ARIA role="switch" theme toggles
+    for (const [label, src, testId] of [
+      ["src/App.tsx", appSrc, 'data-testid="hero-theme-toggle"'],
+      ["src/components/FloatingDock.tsx", dockSrc, 'data-testid="dock-theme-toggle"'],
+    ] as const) {
+      expect(src, `${label} missing ${testId}`).toContain(testId);
+      expect(src, `${label} missing role="switch"`).toContain('role="switch"');
+      expect(src, `${label} missing aria-label="Dark mode"`).toContain('aria-label="Dark mode"');
+      expect(src, `${label} missing aria-checked={theme === "dark"}`).toContain('aria-checked={theme === "dark"}');
+      expect(src, `${label} still uses aria-pressed={theme === "dark"}`).not.toContain('aria-pressed={theme === "dark"}');
+    }
+
+    // Check FloatingDock top-fold retraction lock
+    expect(dockSrc).toContain("TOP_RETRACT_LOCK_Y = 260");
+    expect(dockSrc).toContain("y < TOP_RETRACT_LOCK_Y");
+    expect(dockSrc).not.toContain("hasScrolledRef");
 
     // Check WebMCP CupelX simulator output carries all 4 canonical ERPs and challenge URL
     const cupelxOut = executeSimulateDeterministicAuditGate({

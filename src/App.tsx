@@ -281,9 +281,11 @@ export function App() {
             </a>
             <button
               type="button"
+              role="switch"
               data-testid="hero-theme-toggle"
-              aria-pressed={theme === "dark"}
-              aria-label={theme === "dark" ? "Switch to Light mode" : "Switch to Dark mode"}
+              aria-label="Dark mode"
+              aria-checked={theme === "dark"}
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               onClick={() => {
                 playMechanicalTick("click", soundEnabled);
                 handleToggleTheme();
@@ -434,12 +436,9 @@ export function App() {
                   setViewMode("markdown");
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                onCopyCurl={() => {
+                onCopyCurl={(cmd) => {
                   playMechanicalTick("click", soundEnabled);
-                  return handleCopyText(
-                    `curl -fsSL ${SITE_URL}/llms.txt`,
-                    "curl command",
-                  );
+                  return handleCopyText(cmd, "curl command");
                 }}
               />
 

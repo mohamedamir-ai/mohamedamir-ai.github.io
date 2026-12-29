@@ -17,7 +17,7 @@ import { IconArrowUpRight, IconCodeFile, IconCopy, IconPlay } from "./Icons";
 interface CraftExplorationsProps {
   theme: "light" | "dark";
   onOpenMarkdown: () => void;
-  onCopyCurl: () => Promise<boolean>;
+  onCopyCurl: (cmd: string) => Promise<boolean>;
 }
 
 type AgentTab = "llms" | "md" | "webmcp";
@@ -53,6 +53,12 @@ export function CraftExplorations({
     () => estimateMarkdownTokens(markdownSample),
     [markdownSample],
   );
+  const activeCurlCmd =
+    agentTab === "md"
+      ? `curl -fsSL ${SITE_URL}/index.md`
+      : agentTab === "llms"
+        ? `curl -fsSL ${SITE_URL}/llms.txt`
+        : `curl -fsSL ${SITE_URL}/llms-full.txt`;
 
   const updateStretchFromPointer = (clientX: number) => {
     const rect = scrubberRef.current?.getBoundingClientRect();
@@ -350,7 +356,7 @@ export function CraftExplorations({
               data-testid="agent-curl-cmd"
               className="break-all rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[10.5px] leading-snug text-[var(--ink-primary)]"
             >
-              curl -fsSL {SITE_URL}/llms.txt
+              {activeCurlCmd}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -383,7 +389,7 @@ export function CraftExplorations({
               <button
                 type="button"
                 onClick={() => {
-                  void onCopyCurl().then((ok) => {
+                  void onCopyCurl(activeCurlCmd).then((ok) => {
                     setCurlStatus(ok ? "copied" : "failed");
                     window.setTimeout(() => setCurlStatus("idle"), ok ? 1800 : 2400);
                   });

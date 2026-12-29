@@ -41,4 +41,6 @@ CupelX Architecture: https://cupelx.com/architecture
 - [Structured Markdown Dossier](__SITE_URL__/index.md): Full brief (< 2,200 tokens).
 - [Extended Technical Context](__SITE_URL__/llms-full.txt): Specs, invariants, and WebMCP descriptors.
 - [Machine Discovery Manifest](__SITE_URL__/agents.json): Static mirror metadata and navigator.modelContext tools.
-- Terminal Fetch: curl -fsSL __SITE_URL__/llms.txt | curl -fsSL __SITE_URL__/index.md | curl -fsSL __SITE_URL__/llms-full.txt
+- Terminal Fetch (llms.txt): curl -fsSL __SITE_URL__/llms.txt
+- Terminal Fetch (index.md): curl -fsSL __SITE_URL__/index.md
+- Terminal Fetch (llms-full.txt): curl -fsSL __SITE_URL__/llms-full.txt

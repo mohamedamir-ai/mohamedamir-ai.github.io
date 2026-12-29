@@ -127,7 +127,9 @@ ${systemSections}
 ## Discovery Endpoints
 
 - Endpoints: ${base}/llms.txt | ${base}/llms-full.txt | ${base}/agents.json | ${base}/index.md
-- Terminal Fetch: curl -fsSL ${base}/llms.txt | curl -fsSL ${base}/index.md | curl -fsSL ${base}/llms-full.txt
+- Terminal Fetch (llms.txt): curl -fsSL ${base}/llms.txt
+- Terminal Fetch (index.md): curl -fsSL ${base}/index.md
+- Terminal Fetch (llms-full.txt): curl -fsSL ${base}/llms-full.txt
 - WebMCP Tools (navigator.modelContext with document.modelContext fallback): get_principal_systems_dossier, simulate_deterministic_audit_gate
 `;
 }
@@ -181,7 +183,9 @@ ${indexLines}
 - [Structured Markdown Dossier](${base}/index.md): Full brief (< 2,200 tokens).
 - [Extended Technical Context](${base}/llms-full.txt): Specs, invariants, and WebMCP descriptors.
 - [Machine Discovery Manifest](${base}/agents.json): Static mirror metadata and navigator.modelContext tools.
-- Terminal Fetch: curl -fsSL ${base}/llms.txt | curl -fsSL ${base}/index.md | curl -fsSL ${base}/llms-full.txt
+- Terminal Fetch (llms.txt): curl -fsSL ${base}/llms.txt
+- Terminal Fetch (index.md): curl -fsSL ${base}/index.md
+- Terminal Fetch (llms-full.txt): curl -fsSL ${base}/llms-full.txt
 `;
 }
 

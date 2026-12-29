@@ -19,6 +19,7 @@ import http.server
 import json
 import re
 import socketserver
+import subprocess
 import threading
 import urllib.request
 from pathlib import Path
@@ -32,6 +33,7 @@ DIST_DIR = ROOT / "dist"
 QA_DIR = ROOT / "artifacts" / "qa"
 BAYAN_DIR = Path("/tmp/portfolio_qa_bayan")
 CUPELX_DIR = Path("/tmp/portfolio_qa_cupelx")
+DOCK_DIR = Path("/tmp/portfolio_qa_dock")
 
 MAX_MP4_BYTES = 768_000
 MAX_POSTER_BYTES = 25_600
@@ -336,12 +338,16 @@ def main() -> int:
     QA_DIR.mkdir(parents=True, exist_ok=True)
     BAYAN_DIR.mkdir(parents=True, exist_ok=True)
     CUPELX_DIR.mkdir(parents=True, exist_ok=True)
+    DOCK_DIR.mkdir(parents=True, exist_ok=True)
     httpd, port = start_server()
     base = f"http://127.0.0.1:{port}"
     failures: list[str] = []
     bayan_proofs: list[dict] = []
     cupelx_media_proof: dict[str, object] = {}
     surface_luminance_proof: dict[str, dict[str, float]] = {}
+    curl_execution_proof: list[dict[str, object]] = []
+    theme_switch_proof: dict[str, object] = {}
+    dock_top_fold_proof: dict[str, object] = {}
 
     try:
         # Confirm HTTP 206 byte-range serving for CupelX 60fps MP4 loop
@@ -475,10 +481,45 @@ def main() -> int:
                         failures.append(f"Floating dock clipped viewport at {label}-{theme}")
 
                     # Assert dock starts retracted on clean initial fold (scrollY=0) before any scrolling
+                    top_fold_js = """() => {
+                        const dock = document.querySelector('[data-testid="floating-dock"]');
+                        if (!dock) return { ok: false, reason: 'missing_dock' };
+                        const retracted = dock.getAttribute('data-dock-retracted');
+                        const cs = getComputedStyle(dock);
+                        const dr = dock.getBoundingClientRect();
+                        const offViewport = dr.top >= window.innerHeight - 1;
+                        const visDockTop = Math.max(0, dr.top);
+                        const visDockBot = Math.min(window.innerHeight, dr.bottom);
+                        const targets = ['#work-cupelx', '#work-mansoub', '[data-testid="field-notes-cupelx"]', '[data-testid="field-notes-mansoub"]'];
+                        const overlaps = [];
+                        for (const sel of targets) {
+                            const el = document.querySelector(sel);
+                            if (!el) { overlaps.push({ sel, missing: true }); continue; }
+                            const r = el.getBoundingClientRect();
+                            if (visDockBot <= visDockTop) continue;
+                            const ox = Math.min(dr.right, r.right) - Math.max(dr.left, r.left);
+                            const oy = Math.min(visDockBot, r.bottom) - Math.max(visDockTop, r.top);
+                            if (ox > 0 && oy > 0) overlaps.push({ sel, ox: Number(ox.toFixed(1)), oy: Number(oy.toFixed(1)) });
+                        }
+                        return {
+                            ok: retracted === 'true' && cs.pointerEvents === 'none' && cs.opacity === '0' && offViewport && overlaps.length === 0,
+                            scrollY: window.scrollY,
+                            retracted,
+                            pointerEvents: cs.pointerEvents,
+                            opacity: cs.opacity,
+                            dockTop: Number(dr.top.toFixed(1)),
+                            innerHeight: window.innerHeight,
+                            offViewport,
+                            overlaps,
+                        };
+                    }"""
                     if w in (1440, 375) and theme == "light":
-                        init_retracted = page.get_attribute('[data-testid="floating-dock"]', "data-dock-retracted")
-                        if init_retracted != "true":
-                            failures.append(f"Dock should start retracted at initial scrollY=0 at {w}px, got {init_retracted!r}")
+                        init_fold = page.evaluate(top_fold_js)
+                        dock_top_fold_proof.setdefault(f"{w}px", {})["initial_0"] = init_fold
+                        if not init_fold["ok"]:
+                            failures.append(f"Dock top-fold initial check failed at {w}px: {init_fold}")
+                        if w == 1440:
+                            page.screenshot(path=str(DOCK_DIR / "fold-1440-initial.png"), full_page=False)
 
                     out_png = QA_DIR / f"{label}-{theme}.png"
                     page.screenshot(path=str(out_png), full_page=True)
@@ -648,15 +689,22 @@ def main() -> int:
                         if hermes_overlap:
                             failures.append(f"Hermes 768px overlap detected ({theme}): {hermes_overlap}")
 
-                    # Sensor: Full FloatingDock scroll lifecycle + mid-scroll #primitives retract + bottom-scroll zero overlap (1440px & 375px)
+                    # Sensor: Full FloatingDock scroll lifecycle + mid-scroll #primitives retract + bottom-scroll + post-scroll top-fold lock (1440px & 375px)
                     if w in (1440, 375) and theme == "light":
-                        page.evaluate("() => window.scrollTo({ top: 260, behavior: 'instant' })")
-                        page.wait_for_timeout(100)
-                        page.evaluate("() => window.scrollTo({ top: 200, behavior: 'instant' })")
+                        page.evaluate("() => window.scrollTo({ top: 900, behavior: 'instant' })")
                         page.wait_for_timeout(250)
-                        reveal_up = page.get_attribute('[data-testid="floating-dock"]', "data-dock-retracted")
-                        if reveal_up != "false":
-                            failures.append(f"Dock did not reveal on upward scroll at {w}px, got {reveal_up!r}")
+                        down_retracted = page.get_attribute('[data-testid="floating-dock"]', "data-dock-retracted")
+                        if down_retracted != "true":
+                            failures.append(f"Dock did not stay retracted on downward scroll to 900 at {w}px, got {down_retracted!r}")
+
+                        page.evaluate("() => window.scrollTo({ top: 500, behavior: 'instant' })")
+                        page.wait_for_timeout(300)
+                        reveal_up = page.evaluate("""() => {
+                            const d = document.querySelector('[data-testid="floating-dock"]');
+                            return { retracted: d?.getAttribute('data-dock-retracted'), pointerEvents: d ? getComputedStyle(d).pointerEvents : null };
+                        }""")
+                        if reveal_up["retracted"] != "false" or reveal_up["pointerEvents"] != "auto":
+                            failures.append(f"Dock did not reveal on upward scroll to 500 at {w}px: {reveal_up}")
 
                         page.click('[data-testid="dock-jump-primitives"]')
                         page.wait_for_timeout(700)
@@ -702,11 +750,61 @@ def main() -> int:
                         if not dock_bottom["ok"]:
                             failures.append(f"Bottom-scroll dock clearance failed at {w}px: {dock_bottom}")
 
+                        page.evaluate("() => window.scrollTo({ top: 900, behavior: 'instant' })")
+                        page.wait_for_timeout(150)
+                        page.evaluate("() => window.scrollTo({ top: 120, behavior: 'instant' })")
+                        page.wait_for_timeout(350)
+                        ret_120 = page.evaluate(top_fold_js)
+                        dock_top_fold_proof.setdefault(f"{w}px", {})["return_120"] = ret_120
+                        if not ret_120["ok"]:
+                            failures.append(f"Dock top-fold return-to-120 check failed at {w}px: {ret_120}")
+                        if w == 1440:
+                            page.screenshot(path=str(DOCK_DIR / "fold-1440-return-120.png"), full_page=False)
+
                         page.evaluate("() => window.scrollTo({ top: 0, behavior: 'instant' })")
+                        page.wait_for_timeout(350)
+                        ret_0 = page.evaluate(top_fold_js)
+                        dock_top_fold_proof.setdefault(f"{w}px", {})["return_0"] = ret_0
+                        if not ret_0["ok"]:
+                            failures.append(f"Dock top-fold return-to-0 check failed at {w}px: {ret_0}")
+                        if w == 1440:
+                            page.screenshot(path=str(DOCK_DIR / "fold-1440-return-0.png"), full_page=False)
+
+                        page.evaluate("""() => {
+                            const btns = document.querySelectorAll('footer button');
+                            btns[btns.length - 1]?.focus({ preventScroll: true });
+                        }""")
+                        page.keyboard.press("Tab")
                         page.wait_for_timeout(250)
-                        top_after_scroll = page.get_attribute('[data-testid="floating-dock"]', "data-dock-retracted")
-                        if top_after_scroll != "false":
-                            failures.append(f"Dock did not stay revealed returning to top after scrolling at {w}px, got {top_after_scroll!r}")
+                        kbd_in = page.evaluate("""() => {
+                            const d = document.querySelector('[data-testid="floating-dock"]');
+                            return {
+                                scrollY: window.scrollY,
+                                insideDock: Boolean(d && d.contains(document.activeElement)),
+                                activeTestId: document.activeElement?.getAttribute('data-testid') || null,
+                                retracted: d?.getAttribute('data-dock-retracted'),
+                                pointerEvents: d ? getComputedStyle(d).pointerEvents : null,
+                            };
+                        }""")
+                        if not (kbd_in["scrollY"] == 0 and kbd_in["insideDock"] and kbd_in["retracted"] == "false" and kbd_in["pointerEvents"] == "auto"):
+                            failures.append(f"Keyboard focus-visible did not reveal dock at scrollY=0 ({w}px): {kbd_in}")
+                        page.evaluate("""() => {
+                            const btns = document.querySelectorAll('footer button');
+                            btns[btns.length - 1]?.focus({ preventScroll: true });
+                        }""")
+                        page.wait_for_timeout(250)
+                        kbd_out = page.evaluate("""() => {
+                            const d = document.querySelector('[data-testid="floating-dock"]');
+                            return {
+                                scrollY: window.scrollY,
+                                insideDock: Boolean(d && d.contains(document.activeElement)),
+                                retracted: d?.getAttribute('data-dock-retracted'),
+                                pointerEvents: d ? getComputedStyle(d).pointerEvents : null,
+                            };
+                        }""")
+                        if kbd_out["scrollY"] != 0 or kbd_out["insideDock"] or kbd_out["retracted"] != "true" or kbd_out["pointerEvents"] != "none":
+                            failures.append(f"Dock did not re-retract after Shift+Tab exit at scrollY=0 ({w}px): {kbd_out}")
+                        dock_top_fold_proof.setdefault(f"{w}px", {})["keyboard_focus_reveal"] = {"in": kbd_in, "out": kbd_out}
 
                     if console_errs:
                         failures.append(f"Console errors at {label}-{theme}: {console_errs}")
@@ -1027,15 +1125,96 @@ def main() -> int:
             preview_md = page.evaluate("() => document.querySelector('[data-testid=\"agent-preview-md\"]')?.textContent || ''")
             if preview_md != dist_md:
                 failures.append(f"CraftExplorations index.md preview drifted from dist/index.md ({len(preview_md)} vs {len(dist_md)} chars)")
+            # Real Subprocess curl Execution Sensor (DOM tabs + Terminal Fetch mirror lines)
+            for tab, fname, expected_body in [
+                ("llms", "llms.txt", dist_llms),
+                ("md", "index.md", dist_md),
+                ("webmcp", "llms-full.txt", dist_llms_full),
+            ]:
+                page.click(f'[data-testid="agent-tab-{tab}"]')
+                curl_text = (page.text_content('[data-testid="agent-curl-cmd"]') or "").strip()
+                if "|" in curl_text or "curl -fsSL" not in curl_text or "Accept:" in curl_text or not curl_text.endswith(f"/{fname}"):
+                    failures.append(f"Invalid rendered curl command on tab={tab}: {curl_text!r}")
+                local_cmd = curl_text.replace("https://mohamedamir-ai.github.io", base)
+                proc = subprocess.run(
+                    ["bash", "-o", "pipefail", "-c", local_cmd],
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                    check=False,
+                )
+                ok_cmd = (
+                    proc.returncode == 0
+                    and proc.stderr == ""
+                    and proc.stdout.startswith("# Mohamed Amir El-Metwally")
+                    and proc.stdout == expected_body
+                )
+                curl_execution_proof.append({
+                    "source": f"dom-tab:{tab}",
+                    "cmd": curl_text,
+                    "returncode": proc.returncode,
+                    "stderr_len": len(proc.stderr),
+                    "stdout_len": len(proc.stdout),
+                    "exact_match": proc.stdout == expected_body,
+                    "ok": ok_cmd,
+                })
+                if not ok_cmd:
+                    failures.append(f"Subprocess curl failed for tab={tab}: rc={proc.returncode}, stderr={proc.stderr!r}, exact_match={proc.stdout == expected_body}")
+
             page.click('[data-testid="agent-tab-webmcp"]')
             page.click('[data-testid="webmcp-run-sample"]')
             sample_out = page.text_content('[data-testid="webmcp-sample-output"]') or ""
             for req in ["7548", "Oracle NetSuite", "QuickBooks Online", "cupelx.com/challenge"]:
                 if req not in sample_out:
                     failures.append(f"WebMCP sample tool output missing {req!r}: {sample_out}")
-            curl_text = page.text_content('[data-testid="agent-curl-cmd"]') or ""
-            if "curl -fsSL" not in curl_text or "Accept:" in curl_text:
-                failures.append(f"Invalid curl command displayed: {curl_text!r}")
+
+            expected_mirror_targets = {
+                "curl -fsSL https://mohamedamir-ai.github.io/llms.txt": dist_llms,
+                "curl -fsSL https://mohamedamir-ai.github.io/index.md": dist_md,
+                "curl -fsSL https://mohamedamir-ai.github.io/llms-full.txt": dist_llms_full,
+            }
+            for mirror_name, mirror_body in [("llms.txt", dist_llms), ("index.md", dist_md)]:
+                tf_lines = [ln for ln in mirror_body.splitlines() if "Terminal Fetch" in ln]
+                if not tf_lines:
+                    failures.append(f"dist/{mirror_name} missing Terminal Fetch lines")
+                seen_cmds: list[str] = []
+                for ln in tf_lines:
+                    if "|" in ln:
+                        failures.append(f"dist/{mirror_name} Terminal Fetch line contains pipe: {ln!r}")
+                    m = re.search(r"(curl -fsSL https://mohamedamir-ai\.github\.io/\S+)", ln)
+                    if not m:
+                        failures.append(f"dist/{mirror_name} Terminal Fetch line missing curl command: {ln!r}")
+                        continue
+                    raw_cmd = m.group(1)
+                    seen_cmds.append(raw_cmd)
+                    expected_body = expected_mirror_targets.get(raw_cmd)
+                    local_cmd = raw_cmd.replace("https://mohamedamir-ai.github.io", base)
+                    proc = subprocess.run(
+                        ["bash", "-o", "pipefail", "-c", local_cmd],
+                        capture_output=True,
+                        text=True,
+                        timeout=10,
+                        check=False,
+                    )
+                    exact_match = expected_body is not None and proc.stdout == expected_body
+                    ok_ln = (
+                        proc.returncode == 0
+                        and proc.stderr == ""
+                        and exact_match
+                    )
+                    curl_execution_proof.append({
+                        "source": f"mirror:{mirror_name}",
+                        "cmd": raw_cmd,
+                        "returncode": proc.returncode,
+                        "stderr_len": len(proc.stderr),
+                        "stdout_len": len(proc.stdout),
+                        "exact_match": exact_match,
+                        "ok": ok_ln,
+                    })
+                    if not ok_ln:
+                        failures.append(f"Mirror curl failed for {mirror_name} ({raw_cmd}): rc={proc.returncode}, stderr={proc.stderr!r}, exact_match={exact_match}")
+                if seen_cmds != list(expected_mirror_targets.keys()):
+                    failures.append(f"dist/{mirror_name} Terminal Fetch targets mismatch: got {seen_cmds}, expected {list(expected_mirror_targets.keys())}")
 
             # Open full Agent .md view via hero CTA and return
             page.click('[data-testid="hero-agent-md"]')
@@ -1062,12 +1241,75 @@ def main() -> int:
             if not pal_focus_ok:
                 failures.append("CommandPalette did not restore focus to invoking trigger after Escape")
 
-            # Theme toggle button check
-            theme_before = page.get_attribute("html", "data-theme")
-            page.click('button[aria-label="Switch to Dark mode"]')
-            theme_after = page.get_attribute("html", "data-theme")
-            if theme_before == theme_after or theme_after != "dark":
-                failures.append(f"Theme toggle failed: {theme_before} -> {theme_after}")
+            # Theme role="switch" WAI-ARIA semantics check on both hero & dock toggles
+            def _read_switch_attrs() -> dict[str, dict[str, str | None]]:
+                return page.evaluate("""() => {
+                    const out = {};
+                    for (const tid of ['hero-theme-toggle', 'dock-theme-toggle']) {
+                        const el = document.querySelector(`[data-testid="${tid}"]`);
+                        out[tid] = el ? {
+                            role: el.getAttribute('role'),
+                            ariaLabel: el.getAttribute('aria-label'),
+                            ariaChecked: el.getAttribute('aria-checked'),
+                            ariaPressed: el.getAttribute('aria-pressed'),
+                        } : null;
+                    }
+                    return out;
+                }""")
+
+            sw_light = _read_switch_attrs()
+            for tid, attrs in sw_light.items():
+                if not attrs or attrs["role"] != "switch" or attrs["ariaLabel"] != "Dark mode" or attrs["ariaChecked"] != "false" or attrs["ariaPressed"] is not None:
+                    failures.append(f"Light-mode switch attrs invalid on {tid}: {attrs}")
+
+            page.click('[data-testid="hero-theme-toggle"]')
+            theme_after_hero_dark = page.get_attribute("html", "data-theme")
+            sw_dark_hero = _read_switch_attrs()
+            if theme_after_hero_dark != "dark":
+                failures.append(f"Hero switch failed to enable dark mode: {theme_after_hero_dark!r}")
+            for tid, attrs in sw_dark_hero.items():
+                if not attrs or attrs["role"] != "switch" or attrs["ariaLabel"] != "Dark mode" or attrs["ariaChecked"] != "true" or attrs["ariaPressed"] is not None:
+                    failures.append(f"Dark-mode switch attrs invalid on {tid}: {attrs}")
+
+            page.click('[data-testid="hero-theme-toggle"]')
+            theme_after_hero_light = page.get_attribute("html", "data-theme")
+            sw_light_hero = _read_switch_attrs()
+            if theme_after_hero_light != "light":
+                failures.append(f"Hero switch failed to restore light mode: {theme_after_hero_light!r}")
+            for tid, attrs in sw_light_hero.items():
+                if not attrs or attrs["ariaChecked"] != "false" or attrs["ariaPressed"] is not None:
+                    failures.append(f"Restored light-mode switch attrs invalid on {tid}: {attrs}")
+
+            # Scroll down then up to reveal FloatingDock and exercise dock-theme-toggle
+            page.evaluate("() => window.scrollTo({ top: 900, behavior: 'instant' })")
+            page.wait_for_timeout(150)
+            page.evaluate("() => window.scrollTo({ top: 500, behavior: 'instant' })")
+            page.wait_for_timeout(300)
+            page.click('[data-testid="dock-theme-toggle"]')
+            theme_after_dock_dark = page.get_attribute("html", "data-theme")
+            sw_dark_dock = _read_switch_attrs()
+            if theme_after_dock_dark != "dark":
+                failures.append(f"Dock switch failed to enable dark mode: {theme_after_dock_dark!r}")
+            for tid, attrs in sw_dark_dock.items():
+                if not attrs or attrs["ariaChecked"] != "true" or attrs["ariaPressed"] is not None:
+                    failures.append(f"Dock dark-mode switch attrs invalid on {tid}: {attrs}")
+
+            page.click('[data-testid="dock-theme-toggle"]')
+            theme_after_dock_light = page.get_attribute("html", "data-theme")
+            sw_light_dock = _read_switch_attrs()
+            if theme_after_dock_light != "light":
+                failures.append(f"Dock switch failed to restore light mode: {theme_after_dock_light!r}")
+            for tid, attrs in sw_light_dock.items():
+                if not attrs or attrs["ariaChecked"] != "false" or attrs["ariaPressed"] is not None:
+                    failures.append(f"Dock light-mode switch attrs invalid on {tid}: {attrs}")
+
+            theme_switch_proof = {
+                "initial_light": sw_light,
+                "after_hero_dark": sw_dark_hero,
+                "after_hero_light": sw_light_hero,
+                "after_dock_dark": sw_dark_dock,
+                "after_dock_light": sw_light_dock,
+            }
 
             if ix_console_errs:
                 failures.append(f"Interactive console errors: {ix_console_errs}")
@@ -1121,12 +1363,16 @@ def main() -> int:
     summary = {
         "status": "PASS" if not failures else "FAIL",
         "failures": failures,
+        "curl_execution_proof": curl_execution_proof,
+        "theme_switch_proof": theme_switch_proof,
+        "dock_top_fold_proof": dock_top_fold_proof,
         "cupelx_media_proof": cupelx_media_proof,
         "surface_luminance_proof": surface_luminance_proof,
         "bayan_seam_proof": bayan_proofs,
         "screenshots": sorted(p.name for p in QA_DIR.glob("*.png")),
         "bayan_crops": sorted(p.name for p in BAYAN_DIR.glob("*.png")),
         "cupelx_crops": sorted(p.name for p in CUPELX_DIR.glob("*.png")),
+        "dock_crops": sorted(p.name for p in DOCK_DIR.glob("*.png")),
     }
     print(json.dumps(summary, indent=2))
     return 0 if not failures else 1
