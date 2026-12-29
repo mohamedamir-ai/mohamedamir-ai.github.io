@@ -99,7 +99,7 @@ export const SYSTEMS_REGISTRY: readonly SystemEntry[] = [
       "Every flagged deduction carries source page citations before Odoo, SAP B1, or NetSuite draft export.",
     ],
     markdownLine:
-      "Multimodal trade and pharma pre-wire control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and Odoo, SAP Business One, and NetSuite exports.",
+      "Multimodal trade and pharma pre-wire control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and Odoo, SAP Business One, and NetSuite exports, presented with a 60fps cinema loop and inline pre-wire audit simulator.",
     externalLabel: "Open cupelx.com",
     externalUrl: PRINCIPAL_PROFILE.cupelxUrl,
     schemaCategory: "BusinessApplication",

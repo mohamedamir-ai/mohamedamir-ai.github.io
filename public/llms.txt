@@ -9,7 +9,7 @@ LinkedIn: https://www.linkedin.com/in/itsmohamedamir
 
 ## Selected Production Systems (Interactive Bento)
 
-- 01 CupelX (https://cupelx.com): Pre-wire trade and pharma control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and Odoo, SAP Business One, and NetSuite exports.
+- 01 CupelX (https://cupelx.com): Pre-wire trade and pharma control engine pairing page-cited PDF extraction, exact rational landed-cost math, 20-second Finance approval gates, and Odoo, SAP Business One, and NetSuite exports (60fps cinema loop + inline pre-wire audit simulator).
 - 02 Mansoub: Sovereign macro-fiscal HiGHS LP/MIP optimizer (5.6ms) grounded in 54 official filings across 14 institutions (782 SQLite FTS5 nodes, 63 bounding-box proofs, 18 fiscal-calendar bridges) exporting 4-page bilingual AR/EN briefs.
 - 03 Hermes Account Intelligence & Qualification Engine: Rust/Tauri + Python multi-signal account scoring, ERP readiness and headcount qualification gates, and exact GCC USD/SAR scoping ($1,500 USD / 5,625 SAR at the 3.75 peg).
 - 04 Kamavi Onboarding & Studio Pulse BI: Google Workspace Add-on, raw RFC-2822 MIME HTML compiler, Stripe + Notion state gate, and binary ISO-32000 4-page PDF stamper (30s provisioning, 14 -> 1 manual steps, -50%+ handoff errors).

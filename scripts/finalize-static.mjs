@@ -117,8 +117,18 @@ assertNonEmptyFile(path.join(DIST_DIR, "favicon.ico"));
 assertNonEmptyFile(path.join(DIST_DIR, "favicon-64.png"));
 assertNonEmptyFile(path.join(DIST_DIR, "apple-touch-icon.png"));
 assertNonEmptyFile(path.join(DIST_DIR, "favicon.svg"));
-assertNonEmptyFile(path.join(DIST_DIR, "media/cupelx-cinema-loop.mp4"));
-assertNonEmptyFile(path.join(DIST_DIR, "media/cupelx-cinema-poster.webp"));
+const mp4Path = path.join(DIST_DIR, "media/cupelx-cinema-loop.mp4");
+const posterPath = path.join(DIST_DIR, "media/cupelx-cinema-poster.webp");
+assertNonEmptyFile(mp4Path);
+assertNonEmptyFile(posterPath);
+const mp4Bytes = fs.statSync(mp4Path).size;
+if (mp4Bytes > 768000) {
+  throw new Error(`media/cupelx-cinema-loop.mp4 ${mp4Bytes} bytes exceeds 750 KB (768000 B).`);
+}
+const posterBytes = fs.statSync(posterPath).size;
+if (posterBytes > 25600) {
+  throw new Error(`media/cupelx-cinema-poster.webp ${posterBytes} bytes exceeds 25 KB (25600 B).`);
+}
 assertNonEmptyFile(path.join(DIST_DIR, "fonts/cupelx-fraunces-italic-latin.woff2"));
 if (fs.existsSync(path.join(DIST_DIR, "docs"))) {
   throw new Error("Public /docs/ directory must not exist in dist/");

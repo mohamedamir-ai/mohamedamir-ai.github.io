@@ -16,7 +16,7 @@ Shipping financial compliance engines, sovereign optimizers, outbound GTM system
 
 ### 01 / CupelX (https://cupelx.com)
 - Pre-wire freight, customs, and pharma control engine pairing page-cited PDF extraction with exact rational landed-cost math and 20-second Finance approval gates.
-- Exports clean draft entries to Odoo, SAP Business One, and NetSuite. Freight fixture #MAEU992810 cuts -$340.00 detention and -$562.00 unbacked markup ($8,450.00 -> $7,548.00 net wire); pharma fixture #INV-2604 holds $48,000.00 on lot 2604B1 vs CoA 260481 mismatch.
+- Exports clean draft entries to Odoo, SAP Business One, and NetSuite. Card 01 pairs a silent 60fps cinema loop with an inline pre-wire audit simulator: freight fixture #MAEU992810 cuts -$340.00 detention and -$562.00 unbacked markup ($8,450.00 -> $7,548.00 net wire); pharma fixture #INV-2604 holds $48,000.00 on lot 2604B1 vs CoA 260481 mismatch.
 
 ### 02 / Mansoub Macro-Fiscal Policy Simulation Platform
 - Sovereign macro-fiscal HiGHS LP/MIP optimizer (5.6ms) grounded in 54 official filings across 14 institutions.

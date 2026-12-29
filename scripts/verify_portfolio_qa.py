@@ -31,6 +31,26 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST_DIR = ROOT / "dist"
 QA_DIR = ROOT / "artifacts" / "qa"
 BAYAN_DIR = Path("/tmp/portfolio_qa_bayan")
+CUPELX_DIR = Path("/tmp/portfolio_qa_cupelx")
+
+MAX_MP4_BYTES = 768_000
+MAX_POSTER_BYTES = 25_600
+
+MIME_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".ico": "image/x-icon",
+    ".webp": "image/webp",
+    ".mp4": "video/mp4",
+    ".woff2": "font/woff2",
+    ".txt": "text/plain; charset=utf-8",
+    ".md": "text/markdown; charset=utf-8",
+    ".xml": "application/xml; charset=utf-8",
+}
 
 EMOJI_RE = re.compile(
     "["
@@ -78,14 +98,134 @@ PDF_FILES = [
 ]
 
 
-class QuietHandler(http.server.SimpleHTTPRequestHandler):
+def parse_global_headers() -> dict[str, str]:
+    headers_path = DIST_DIR / "_headers"
+    if not headers_path.exists():
+        return {}
+    out: dict[str, str] = {}
+    in_global = False
+    for raw_line in headers_path.read_text(encoding="utf-8").splitlines():
+        if raw_line.strip() == "/*":
+            in_global = True
+            continue
+        if raw_line and not raw_line[0].isspace():
+            in_global = False
+            continue
+        if in_global and raw_line.strip() and ":" in raw_line:
+            k, v = raw_line.split(":", 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+class RangeStaticHandler(http.server.BaseHTTPRequestHandler):
+    global_headers: dict[str, str] = {}
+
     def log_message(self, format: str, *args) -> None:  # noqa: A002
         pass
 
+    def _resolve_file(self) -> Path | None:
+        raw_path = self.path.split("?", 1)[0].split("#", 1)[0]
+        if raw_path == "/":
+            raw_path = "/index.html"
+        rel = Path(urllib.request.url2pathname(raw_path).lstrip("/"))
+        candidate = (DIST_DIR / rel).resolve()
+        dist_root = DIST_DIR.resolve()
+        if dist_root not in candidate.parents and candidate != dist_root:
+            return None
+        if not candidate.exists() or not candidate.is_file():
+            return None
+        return candidate
 
-def start_server() -> tuple[socketserver.TCPServer, int]:
-    handler = functools.partial(QuietHandler, directory=str(DIST_DIR))
-    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    def _serve(self, send_body: bool) -> None:
+        target = self._resolve_file()
+        if target is None:
+            self.send_response(404)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", "9")
+            self.end_headers()
+            if send_body:
+                self.wfile.write(b"Not Found")
+            return
+
+        total = target.stat().st_size
+        ext = target.suffix.lower()
+        content_type = MIME_TYPES.get(ext, "application/octet-stream")
+        range_hdr = self.headers.get("Range")
+
+        start = 0
+        end = total - 1
+        status = 200
+        if range_hdr and range_hdr.startswith("bytes="):
+            spec = range_hdr[len("bytes=") :].split(",", 1)[0].strip()
+            if "-" not in spec:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{total}")
+                self.end_headers()
+                return
+            raw_start, raw_end = spec.split("-", 1)
+            try:
+                if not raw_start and raw_end:
+                    suffix = int(raw_end)
+                    if suffix <= 0:
+                        raise ValueError("empty suffix")
+                    start = max(0, total - suffix)
+                    end = total - 1
+                else:
+                    start = int(raw_start) if raw_start else 0
+                    end = min(total - 1, int(raw_end)) if raw_end else total - 1
+            except ValueError:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{total}")
+                self.end_headers()
+                return
+            if start < 0 or end < start or start >= total:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{total}")
+                self.end_headers()
+                return
+            status = 206
+
+        length = end - start + 1
+        self.send_response(status)
+        if ext == ".html":
+            for hk, hv in self.global_headers.items():
+                self.send_header(hk, hv)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Accept-Ranges", "bytes")
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{total}")
+        self.send_header("Content-Length", str(length))
+        self.end_headers()
+
+        if send_body:
+            with target.open("rb") as fh:
+                fh.seek(start)
+                remaining = length
+                while remaining > 0:
+                    chunk = fh.read(min(65536, remaining))
+                    if not chunk:
+                        break
+                    try:
+                        self.wfile.write(chunk)
+                    except (BrokenPipeError, ConnectionResetError):
+                        break
+                    remaining -= len(chunk)
+
+    def do_GET(self) -> None:  # noqa: N802
+        self._serve(send_body=True)
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        self._serve(send_body=False)
+
+
+class ReusableThreadingServer(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
+def start_server() -> tuple[socketserver.ThreadingTCPServer, int]:
+    RangeStaticHandler.global_headers = parse_global_headers()
+    httpd = ReusableThreadingServer(("127.0.0.1", 0), RangeStaticHandler)
     port = httpd.server_address[1]
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
@@ -183,12 +323,45 @@ def analyze_bayan_seam(png_path: Path, geom: dict, theme: str) -> dict:
 def main() -> int:
     QA_DIR.mkdir(parents=True, exist_ok=True)
     BAYAN_DIR.mkdir(parents=True, exist_ok=True)
+    CUPELX_DIR.mkdir(parents=True, exist_ok=True)
     httpd, port = start_server()
     base = f"http://127.0.0.1:{port}"
     failures: list[str] = []
     bayan_proofs: list[dict] = []
+    cupelx_media_proof: dict[str, object] = {}
 
     try:
+        # Confirm HTTP 206 byte-range serving for CupelX 60fps MP4 loop
+        mp4_req = urllib.request.Request(
+            f"{base}/media/cupelx-cinema-loop.mp4",
+            headers={"Range": "bytes=0-1023"},
+            method="GET",
+        )
+        with urllib.request.urlopen(mp4_req, timeout=5) as resp:
+            mp4_body = resp.read()
+            cr = resp.headers.get("Content-Range", "")
+            ct = resp.headers.get("Content-Type", "")
+            total_bytes = int(cr.rsplit("/", 1)[1]) if "/" in cr else -1
+            cupelx_media_proof["mp4_range_status"] = resp.status
+            cupelx_media_proof["mp4_content_type"] = ct
+            cupelx_media_proof["mp4_content_range"] = cr
+            cupelx_media_proof["mp4_total_bytes"] = total_bytes
+            if resp.status != 206 or ct != "video/mp4" or not cr.startswith("bytes 0-1023/") or len(mp4_body) != 1024:
+                failures.append(f"MP4 range 206 check failed: status={resp.status}, ct={ct}, cr={cr}, len={len(mp4_body)}")
+            if total_bytes <= 0 or total_bytes > MAX_MP4_BYTES:
+                failures.append(f"MP4 size out of bounds (<= {MAX_MP4_BYTES}): {total_bytes}")
+
+        # Confirm HTTP 200 for CupelX WebP poster
+        poster_req = urllib.request.Request(f"{base}/media/cupelx-cinema-poster.webp", method="HEAD")
+        with urllib.request.urlopen(poster_req, timeout=5) as resp:
+            pct = resp.headers.get("Content-Type", "")
+            plen = int(resp.headers.get("Content-Length", "-1"))
+            cupelx_media_proof["poster_status"] = resp.status
+            cupelx_media_proof["poster_content_type"] = pct
+            cupelx_media_proof["poster_bytes"] = plen
+            if resp.status != 200 or pct != "image/webp" or plen <= 0 or plen > MAX_POSTER_BYTES:
+                failures.append(f"Poster check failed: status={resp.status}, ct={pct}, len={plen}")
+
         # Confirm public PDF rack is removed (HTTP 404)
         for pdf in PDF_FILES:
             url = f"{base}/docs/{pdf}"
@@ -218,13 +391,28 @@ def main() -> int:
                     console_errs: list[str] = []
                     page_errs: list[str] = []
                     bad_reqs: list[str] = []
+                    seen_statuses: dict[str, int] = {}
 
                     page.on("console", lambda m: console_errs.append(m.text) if m.type == "error" else None)
                     page.on("pageerror", lambda e: page_errs.append(str(e)))
-                    page.on("response", lambda r: bad_reqs.append(f"{r.status} {r.url}") if r.status >= 400 else None)
+
+                    def _on_resp(r, _bad=bad_reqs, _seen=seen_statuses) -> None:
+                        _seen[r.url] = r.status
+                        if r.status >= 400:
+                            _bad.append(f"{r.status} {r.url}")
+
+                    page.on("response", _on_resp)
 
                     page.goto(f"{base}/?theme={theme}", wait_until="networkidle", timeout=20000)
+                    page.wait_for_function(
+                        "() => { const v = document.querySelector('[data-testid=\"cupelx-cinema-video\"]'); return Boolean(v && v.readyState >= 2 && v.videoWidth > 0); }",
+                        timeout=10000,
+                    )
                     page.wait_for_timeout(450)
+
+                    poster_url = f"{base}/media/cupelx-cinema-poster.webp"
+                    if seen_statuses.get(poster_url) != 200:
+                        failures.append(f"Poster did not return HTTP 200 at {label}-{theme}: {seen_statuses.get(poster_url)}")
 
                     overflow = page.evaluate("() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })")
                     if overflow["sw"] > overflow["cw"]:
@@ -253,6 +441,25 @@ def main() -> int:
 
                     out_png = QA_DIR / f"{label}-{theme}.png"
                     page.screenshot(path=str(out_png), full_page=True)
+
+                    if w in (1440, 375) and theme in ("light", "dark"):
+                        card = page.locator("#work-cupelx")
+                        card.scroll_into_view_if_needed()
+                        page.wait_for_timeout(200)
+                        card.screenshot(path=str(CUPELX_DIR / f"cupelx-{w}-{theme}-cinema.png"))
+
+                        page.click('[data-testid="cupelx-mode-sim"]')
+                        page.wait_for_function(
+                            "() => document.querySelector('[data-testid=\"cupelx-stage-net\"]')?.textContent === '$7,548.00'",
+                            timeout=4000,
+                        )
+                        sim_ov = page.evaluate("() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })")
+                        if sim_ov["sw"] > sim_ov["cw"]:
+                            failures.append(f"Horizontal overflow in Audit Sim at {label}-{theme}: {sim_ov}")
+                        card.scroll_into_view_if_needed()
+                        page.wait_for_timeout(150)
+                        card.screenshot(path=str(CUPELX_DIR / f"cupelx-{w}-{theme}-sim.png"))
+                        page.click('[data-testid="cupelx-mode-cinema"]')
 
                     if console_errs:
                         failures.append(f"Console errors at {label}-{theme}: {console_errs}")
@@ -312,9 +519,68 @@ def main() -> int:
             page = ctx.new_page()
             ix_console_errs: list[str] = []
             ix_page_errs: list[str] = []
+            ix_bad_reqs: list[str] = []
+            ix_statuses: dict[str, int] = {}
             page.on("console", lambda m: ix_console_errs.append(m.text) if m.type == "error" else None)
             page.on("pageerror", lambda e: ix_page_errs.append(str(e)))
+
+            def _on_ix_resp(r) -> None:
+                ix_statuses[r.url] = r.status
+                if r.status >= 400:
+                    ix_bad_reqs.append(f"{r.status} {r.url}")
+
+            page.on("response", _on_ix_resp)
             page.goto(f"{base}/?theme=light", wait_until="networkidle", timeout=20000)
+
+            # CupelX default 60fps Cinema loop + Pause/Play + Poster HTTP 200
+            video_loc = page.locator('[data-testid="cupelx-cinema-video"]')
+            if not video_loc.is_visible():
+                failures.append("CupelX did not default to visible <video> cinema stage")
+            page.wait_for_function(
+                "() => { const v = document.querySelector('[data-testid=\"cupelx-cinema-video\"]'); return Boolean(v && v.readyState >= 2 && v.videoWidth > 0); }",
+                timeout=10000,
+            )
+            video_info = page.evaluate("""() => {
+                const v = document.querySelector('[data-testid="cupelx-cinema-video"]');
+                return {
+                    readyState: v.readyState,
+                    videoWidth: v.videoWidth,
+                    videoHeight: v.videoHeight,
+                    paused: v.paused,
+                    poster: v.getAttribute('poster'),
+                };
+            }""")
+            cupelx_media_proof["video_info"] = video_info
+            if video_info["readyState"] < 2 or video_info["videoWidth"] != 1280 or video_info["videoHeight"] != 800:
+                failures.append(f"Unexpected CupelX video geometry/readiness: {video_info}")
+            if video_info["poster"] != "/media/cupelx-cinema-poster.webp":
+                failures.append(f"Unexpected CupelX poster attr: {video_info['poster']}")
+            if ix_statuses.get(f"{base}/media/cupelx-cinema-poster.webp") != 200:
+                failures.append(f"CupelX poster HTTP status != 200: {ix_statuses.get(f'{base}/media/cupelx-cinema-poster.webp')}")
+
+            page.wait_for_function(
+                "() => { const v = document.querySelector('[data-testid=\"cupelx-cinema-video\"]'); return Boolean(v && !v.paused); }",
+                timeout=4000,
+            )
+            page.click('[data-testid="cupelx-video-toggle"]')
+            paused_after_click = page.evaluate("() => document.querySelector('[data-testid=\"cupelx-cinema-video\"]')?.paused")
+            toggle_label_paused = page.text_content('[data-testid="cupelx-video-toggle"]') or ""
+            if paused_after_click is not True or "Play" not in toggle_label_paused:
+                failures.append(f"Pause toggle failed: paused={paused_after_click}, label={toggle_label_paused!r}")
+            page.click('[data-testid="cupelx-video-toggle"]')
+            page.wait_for_function(
+                "() => { const v = document.querySelector('[data-testid=\"cupelx-cinema-video\"]'); return Boolean(v && !v.paused); }",
+                timeout=4000,
+            )
+            toggle_label_playing = page.text_content('[data-testid="cupelx-video-toggle"]') or ""
+            if "Pause" not in toggle_label_playing:
+                failures.append(f"Play toggle label failed: label={toggle_label_playing!r}")
+
+            # Switch to inline Audit Sim & verify DOM state delta != 0
+            page.click('[data-testid="cupelx-mode-sim"]')
+            page.wait_for_selector('[data-testid="cupelx-stage-net"]', timeout=4000)
+            if page.locator('[data-testid="cupelx-cinema-video"]').count() != 0:
+                failures.append("Expected <video> unmounted when Audit Sim is active")
 
             # CupelX packet switch & 3-stage sweep delta (wait for critically-damped odometer settle)
             cupel_freight = page.text_content('[data-testid="cupelx-stage-net"]') or ""
@@ -344,6 +610,13 @@ def main() -> int:
             if not (cupel_freight == "$7,548.00" and cupel_raw == "$8,450.00" and cupel_g1 == "$8,110.00" and cupel_pharma == "$0.00"):
                 failures.append(f"CupelX state delta failed: freight={cupel_freight}, raw={cupel_raw}, g1={cupel_g1}, pharma={cupel_pharma}")
             page.click('[data-testid="cupelx-track-freight"]')
+
+            # Return cleanly to Cinema loop
+            page.click('[data-testid="cupelx-mode-cinema"]')
+            page.wait_for_function(
+                "() => { const v = document.querySelector('[data-testid=\"cupelx-cinema-video\"]'); return Boolean(v && v.readyState >= 2 && v.videoWidth > 0); }",
+                timeout=10000,
+            )
 
             # Mansoub vernier preset delta
             debt_before = page.text_content('[data-testid="mansoub-fy30-debt"]') or ""
@@ -453,7 +726,47 @@ def main() -> int:
                 failures.append(f"Interactive console errors: {ix_console_errs}")
             if ix_page_errs:
                 failures.append(f"Interactive page errors: {ix_page_errs}")
+            if ix_bad_reqs:
+                failures.append(f"Interactive failed requests: {ix_bad_reqs}")
             ctx.close()
+
+            # Reduced-motion check: autoplay stays paused on poster, manual Play & Audit Sim work
+            rm_ctx = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+            rm_page = rm_ctx.new_page()
+            rm_console_errs: list[str] = []
+            rm_page_errs: list[str] = []
+            rm_page.on("console", lambda m: rm_console_errs.append(m.text) if m.type == "error" else None)
+            rm_page.on("pageerror", lambda e: rm_page_errs.append(str(e)))
+            rm_page.goto(f"{base}/?theme=dark", wait_until="networkidle", timeout=20000)
+            rm_page.wait_for_timeout(300)
+            rm_state = rm_page.evaluate("""() => {
+                const v = document.querySelector('[data-testid="cupelx-cinema-video"]');
+                const b = document.querySelector('[data-testid="cupelx-video-toggle"]');
+                return { paused: v?.paused, label: b?.textContent || "", poster: v?.getAttribute("poster") };
+            }""")
+            rm_ok = bool(rm_state["paused"] is True and "Play" in rm_state["label"] and rm_state["poster"] == "/media/cupelx-cinema-poster.webp")
+            if not rm_ok:
+                failures.append(f"Reduced-motion initial state failed: {rm_state}")
+            rm_page.click('[data-testid="cupelx-video-toggle"]')
+            rm_page.wait_for_function(
+                "() => { const v = document.querySelector('[data-testid=\"cupelx-cinema-video\"]'); return Boolean(v && !v.paused); }",
+                timeout=4000,
+            )
+            rm_page.click('[data-testid="cupelx-mode-sim"]')
+            rm_page.wait_for_selector('[data-testid="cupelx-stage-net"]', timeout=4000)
+            if "#MAEU992810" not in (rm_page.text_content('#work-cupelx') or ""):
+                failures.append("Reduced-motion Audit Sim toggle missing #MAEU992810")
+            rm_page.click('[data-testid="cupelx-mode-cinema"]')
+            rm_page.wait_for_timeout(200)
+            rm_paused_return = rm_page.evaluate("() => document.querySelector('[data-testid=\"cupelx-cinema-video\"]')?.paused")
+            if rm_paused_return is not True:
+                failures.append(f"Reduced-motion return to Cinema did not remain paused: {rm_paused_return}")
+            if rm_console_errs:
+                failures.append(f"Reduced-motion console errors: {rm_console_errs}")
+            if rm_page_errs:
+                failures.append(f"Reduced-motion page errors: {rm_page_errs}")
+            cupelx_media_proof["reduced_motion_ok"] = rm_ok and rm_paused_return is True
+            rm_ctx.close()
             browser.close()
     finally:
         httpd.shutdown()
@@ -461,9 +774,11 @@ def main() -> int:
     summary = {
         "status": "PASS" if not failures else "FAIL",
         "failures": failures,
+        "cupelx_media_proof": cupelx_media_proof,
         "bayan_seam_proof": bayan_proofs,
         "screenshots": sorted(p.name for p in QA_DIR.glob("*.png")),
         "bayan_crops": sorted(p.name for p in BAYAN_DIR.glob("*.png")),
+        "cupelx_crops": sorted(p.name for p in CUPELX_DIR.glob("*.png")),
     }
     print(json.dumps(summary, indent=2))
     return 0 if not failures else 1
