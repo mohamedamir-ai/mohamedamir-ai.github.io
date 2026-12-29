@@ -76,5 +76,7 @@ Shipping financial compliance engines, sovereign optimizers, outbound GTM system
 ## Discovery Endpoints
 
 - Endpoints: https://mohamedamir-ai.github.io/llms.txt | https://mohamedamir-ai.github.io/llms-full.txt | https://mohamedamir-ai.github.io/agents.json | https://mohamedamir-ai.github.io/index.md
-- Terminal Fetch: curl -fsSL https://mohamedamir-ai.github.io/llms.txt | curl -fsSL https://mohamedamir-ai.github.io/index.md | curl -fsSL https://mohamedamir-ai.github.io/llms-full.txt
+- Terminal Fetch (llms.txt): curl -fsSL https://mohamedamir-ai.github.io/llms.txt
+- Terminal Fetch (index.md): curl -fsSL https://mohamedamir-ai.github.io/index.md
+- Terminal Fetch (llms-full.txt): curl -fsSL https://mohamedamir-ai.github.io/llms-full.txt
 - WebMCP Tools (navigator.modelContext with document.modelContext fallback): get_principal_systems_dossier, simulate_deterministic_audit_gate

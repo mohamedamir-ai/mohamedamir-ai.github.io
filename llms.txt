@@ -41,4 +41,6 @@ CupelX Architecture: https://cupelx.com/architecture
 - [Structured Markdown Dossier](https://mohamedamir-ai.github.io/index.md): Full brief (< 2,200 tokens).
 - [Extended Technical Context](https://mohamedamir-ai.github.io/llms-full.txt): Specs, invariants, and WebMCP descriptors.
 - [Machine Discovery Manifest](https://mohamedamir-ai.github.io/agents.json): Static mirror metadata and navigator.modelContext tools.
-- Terminal Fetch: curl -fsSL https://mohamedamir-ai.github.io/llms.txt | curl -fsSL https://mohamedamir-ai.github.io/index.md | curl -fsSL https://mohamedamir-ai.github.io/llms-full.txt
+- Terminal Fetch (llms.txt): curl -fsSL https://mohamedamir-ai.github.io/llms.txt
+- Terminal Fetch (index.md): curl -fsSL https://mohamedamir-ai.github.io/index.md
+- Terminal Fetch (llms-full.txt): curl -fsSL https://mohamedamir-ai.github.io/llms-full.txt
